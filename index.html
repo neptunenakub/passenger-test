@@ -241,7 +241,7 @@
 /* ---------- ตั้งค่าก่อนใช้งานจริง ---------- */
 const BOOTH = "";                        // เช่น "บูธ 12"
 const VOTE_HOW = "";                     // วิธีโหวตตามที่ผู้จัดแจ้ง
-const FORM = { action: "", entry: "" };  // Google Form: .../formResponse และ entry.123456
+const FORM = { action: "https://docs.google.com/forms/d/e/1FAIpQLSdHlfKIfkoM7liK8RnS16tdQ65Lf5dk_-JjTjVCPSdvRwE0fA/formResponse", entry: "entry.645722559" };  // Google Form: .../formResponse และ entry.123456
 /* ------------------------------------------ */
 
 const coins = (rate) => `<svg class="pic" viewBox="0 0 340 180"><g font-family="Kanit,sans-serif"><rect width="340" height="180" rx="16" fill="#f4f5f8"/>
@@ -507,7 +507,9 @@ function finish(){
   });
   const code=OUT.map(o=>o.P[o.side][0]).join(''), T=typeOf(code);
   const match=OUT.filter(o=>o.belL!==50 && (o.belL>50?'L':'R')===o.side).length;
-  R={mode:FULL?'full':'quick', code, out:OUT.map(o=>({axis:o.P.id, side:o.P[o.side][0], pctL:o.pctL, belL:o.belL, score:o.score})), pred:ST.pred, read:ST.read, correct:correctAll};
+  R={v:1, test:new URLSearchParams(location.search).has('test')||undefined, mode:FULL?'full':'quick', type:code, total:correctAll+'/'+NQ,
+     parts:OUT.map(o=>({axis:o.P.id, real:o.P[o.side][0], realPct:(o.side==='L'?o.pctL:100-o.pctL), believed:o.belL>50?o.P.L[0]:o.belL<50?o.P.R[0]:'-', believedPct:Math.max(o.belL,100-o.belL), match:(o.belL!==50 && (o.belL>50?'L':'R')===o.side), correct:o.score+'/'+o.P.qs.length, pred:ST.pred[o.pi]!=null?ST.pred[o.pi]+'/'+o.P.qs.length:undefined})),
+     readSec:Object.values(ST.read).map(x=>Math.round(x))};
 
   document.getElementById('landing').style.display='none'; flow.style.display='none';
   document.getElementById('bar').style.width='100%';
