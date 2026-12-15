@@ -185,6 +185,15 @@
   .panel .big { font-size:26px; } .panel .big b { font-family:"Press Start 2P",monospace; font-size:22px; }
   .sumgrid div { border-radius:0; } .sumgrid b { font-family:"Press Start 2P",monospace; font-size:22px; margin-bottom:8px; }
   .tc .spr { width:150px; margin:0 auto; }
+  .predbox { background:#fff; margin:10px 6px 28px; padding:18px 20px; }
+  .predbox h2 { margin:0 0 10px; font-size:22px; }
+  .predbox .pr { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:10px 0; border-top:1px solid var(--line); border-left:5px solid var(--c,var(--ink)); padding-left:12px; }
+  .predbox .pn { font-family:"Kanit",sans-serif; font-size:14px; color:var(--soft); flex:0 0 100%; }
+  .predbox .pv { font-family:"Kanit",sans-serif; font-size:20px; }
+  .predbox .pv b { font-family:"Press Start 2P",monospace; font-size:18px; color:var(--c,var(--ink)); }
+  .predbox .total { --c:#262b3a; background:var(--bg); border-top:2px solid var(--ink); margin-top:4px; }
+  .predbox .pt { font-family:"Kanit",sans-serif; font-size:13px; padding:2px 10px; border-radius:99px; }
+  .pt.over { background:#ffe5d6; color:#c2410c; } .pt.ok { background:#dcf5ea; color:#0f8a68; } .pt.under { background:#e5effb; color:#2f7fd6; }
   .rv { opacity:0; transform:translateY(10px); transition:opacity .5s, transform .5s; } .rv.show { opacity:1; transform:none; }
   #load { padding:60px 0 50px; font-size:13px; color:var(--gc); }
   .pbar { width:min(260px,70vw); height:18px; margin:16px auto 0; background:#fff; box-shadow:0 -3px 0 0 var(--ink),0 3px 0 0 var(--ink),-3px 0 0 0 var(--ink),3px 0 0 0 var(--ink); }
@@ -530,6 +539,7 @@ function finish(){
     </div>
     <div id="after" class="rv">
     <p class="hint" style="text-align:center;margin:-14px 0 20px">📸 แคปหน้าจอไปอวดเพื่อนได้เลย</p>
+    ${predBox()}
     <div class="quote" style="--gc:${T.g.gc}">"ความรู้สึกว่าเข้าใจ ไม่เท่ากับการทำได้เอง"<small>The Passenger Test วัดอย่างที่สอง</small></div>
     <h2 style="margin:0 0 16px">ผลแต่ละแกน <span class="hint">(แตะแต่ละแถวเพื่อดูคำอธิบาย)</span></h2>
     <div class="tbl2 pxbox"><div id="rows">${OUT.map((o,k)=>{ const P=o.P, pR=100-o.pctL, pct=(o.side==='U'||o.side==='B')?50:o.side==='L'?o.pctL:pR, win=W(o);
@@ -548,6 +558,17 @@ function finish(){
   panel(0); window.scrollTo({top:0});
   const sb=document.getElementById('sendBtn'); if(sb) sb.onclick=send;
   reveal(code, res);
+}
+function predBox(){
+  const ok=(pi,qi)=> ST.ans[pi+'-'+qi]===PARTS[pi].qs[qi].a ? 1 : 0;
+  let tp=0, tc=0, tn=0;
+  const rows=PARTS.map((P,pi)=>{ if(!P.pred) return '';
+    const x=ST.pred[pi]||0, y=P.qs.reduce((a,q,qi)=>a+ok(pi,qi),0); tp+=x; tc+=y; tn+=P.qs.length;
+    const tag = x>y?'<span class="pt over">ทายเกิน</span>':x===y?'<span class="pt ok">ทายตรง</span>':'<span class="pt under">ทำได้มากกว่าที่ทาย</span>';
+    return `<div class="pr" style="--c:${P.c}"><span class="pn">พาร์ท ${pi+1} · ${P.title}</span><span class="pv">คุณทาย <b>${x}</b> ข้อ ทำได้ <b>${y}</b> ข้อ</span>${tag}</div>`; }).join('');
+  const tag = tp>tc?'<span class="pt over">ทายเกิน</span>':tp===tc?'<span class="pt ok">ทายตรง</span>':'<span class="pt under">ทำได้มากกว่าที่ทาย</span>';
+  return `<div class="predbox pxbox"><h2>ทายไว้ vs ทำได้จริง</h2>${rows}
+    <div class="pr total"><span class="pn">รวม</span><span class="pv">คุณทาย <b>${tp}</b> ข้อ ทำได้ <b>${tc}</b> ข้อ <span class="hint">(จาก ${tn} ข้อ)</span></span>${tag}</div></div>`;
 }
 function reveal(code, res){
   const dots=document.getElementById('dots'); let n=0; const di=setInterval(()=>dots.textContent='.'.repeat(++n%4),250);
