@@ -501,14 +501,16 @@ function finish(){
       pctL = Math.round(50 + (L/nL - Rr/nR)*50);
       pctL = clamp(pctL,1,99);
     }
-    const side = P.id==='CO' ? (pctL>=50?'L':'R') : pctL>50?'L':pctL<50?'R':( L===P.qs.filter(q=>q.s==='L').length && Rr===P.qs.filter(q=>q.s==='R').length)?'B':'U';
+    if (P.id!=='CO' && pctL===50) tie=true;
+    const qL=P.qs.filter(q=>q.s==='L').length||1, qR=P.qs.filter(q=>q.s==='R').length||1;
+    const side = P.id==='CO' ? (pctL>=50?'L':'R') : pctL>50?'L':pctL<50?'R':((tL/qL)<=(tR/qR)?'L':'R');
     OUT.push({P,pi,belL,pctL,side,tie,score});
   });
   const code=OUT.map(o=>W(o)[0]).join(''), UNKNOWN=code.includes('?'), BOTH=!UNKNOWN&&code.includes('★'), T=UNKNOWN?{g:{gc:'#626a7c',gb:'#eef0f4',name:'ยังสรุปไทป์',desc:'บางแกนยังบอกไม่ได้ เพราะคะแนนสองฝั่งเท่ากัน'},m:{name:'ไม่ได้',desc:'ลองเล่นฉบับเต็ม 20 ข้อ จะได้ข้อมูลมากขึ้น'}}:BOTH?allround(code):typeOf(code);
   if (UNKNOWN) mystery(code);
   const match=OUT.filter(o=>(o.side==='L'||o.side==='R') && o.belL!==50 && (o.belL>50?'L':'R')===o.side).length;
   R={v:1, test:new URLSearchParams(location.search).has('test')||undefined, mode:FULL?'full':'quick', type:code, total:correctAll+'/'+NQ,
-     parts:OUT.map(o=>({axis:o.P.id, real:W(o)[0], realPct:(o.side==='U'||o.side==='B'?50:o.side==='L'?o.pctL:100-o.pctL), believed:o.belL>50?o.P.L[0]:o.belL<50?o.P.R[0]:'-', believedPct:Math.max(o.belL,100-o.belL), match:((o.side==='L'||o.side==='R') && o.belL!==50 && (o.belL>50?'L':'R')===o.side), correct:o.score+'/'+o.P.qs.length, pred:ST.pred[o.pi]!=null?ST.pred[o.pi]+'/'+o.P.qs.length:undefined})),
+     parts:OUT.map(o=>({axis:o.P.id, real:W(o)[0], tie:o.tie||undefined, realPct:(o.tie||o.side==='U'||o.side==='B'?50:o.side==='L'?o.pctL:100-o.pctL), believed:o.belL>50?o.P.L[0]:o.belL<50?o.P.R[0]:'-', believedPct:Math.max(o.belL,100-o.belL), match:((o.side==='L'||o.side==='R') && o.belL!==50 && (o.belL>50?'L':'R')===o.side), correct:o.score+'/'+o.P.qs.length, pred:ST.pred[o.pi]!=null?ST.pred[o.pi]+'/'+o.P.qs.length:undefined})),
      readSec:Object.values(ST.read).map(x=>Math.round(x))};
 
   document.getElementById('landing').style.display='none'; flow.style.display='none';
@@ -532,7 +534,7 @@ function finish(){
     <h2 style="margin:0 0 16px">ผลแต่ละแกน <span class="hint">(แตะแต่ละแถวเพื่อดูคำอธิบาย)</span></h2>
     <div class="tbl2 pxbox"><div id="rows">${OUT.map((o,k)=>{ const P=o.P, pR=100-o.pctL, pct=(o.side==='U'||o.side==='B')?50:o.side==='L'?o.pctL:pR, win=W(o);
       return `<div class="row${k===0?' on':''}" data-row="${k}" style="--c:${P.c}">
-        <div class="lab"><span data-x="${pR}" style="left:50%">${o.side==='U'?'<b>?</b> ยังบอกไม่ได้':o.side==='B'?'<b>★</b> ทำได้ทั้งสองแบบ':`<b>${pct}%</b> ${win[1]}`}</span></div>
+        <div class="lab"><span data-x="${pR}" style="left:50%">${o.tie?`<b>สูสี</b> เอนไป${win[1]}`:`<b>${pct}%</b> ${win[1]}`}</span></div>
         <div class="trk"><div class="dot" data-x="${pR}" style="left:50%"></div></div>
         <div class="ends"><span class="${o.side==='L'||o.side==='B'?'w':''}">${P.L[0]} · ${P.L[1]}</span><span class="${o.side==='R'||o.side==='B'?'w':''}">${P.R[1]} · ${P.R[0]}</span></div></div>`; }).join('')}</div>
       <div class="panel" id="panel"></div></div>
@@ -578,7 +580,11 @@ function panel(k){
   const bel = bs===null ? 'ก่อนเริ่ม คุณบอกว่าไม่เอียงไปทางไหน'
     : `ก่อนเริ่ม คุณคิดว่าเอียงไปทาง <b>${P[bs][1]}</b> (${bs==='L'?o.belL:100-o.belL}%) → ${o.side==='B'?'วันนี้คุณทำได้ทั้งสองแบบ 🌟':o.side==='U'?'วันนี้ยังวัดไม่ได้ว่าตรงไหม':bs===o.side?'✓ ตรงกับที่วัดได้':'<b>👀 ไม่ตรงกับที่วัดได้!</b>'}`;
   const el=document.getElementById('panel'); el.style.setProperty('--c',P.c);
-  el.innerHTML = o.side==='B'
+  el.innerHTML = o.tie
+    ? `<div class="ax">${P.title}</div><div class="tile">${win[0]}</div><div class="big"><b>สูสี</b> → ${win[1]}</div>
+       <p>ข้อฝั่ง <b>${P.L[1]}</b> กับฝั่ง <b>${P.R[1]}</b> คุณทำได้เท่ากัน เลยตัดสินจากความเร็วในการตอบ ฝั่งที่คุณตอบเร็วกว่าคือ <b>${win[1]}</b> คุณจึงได้ <b>${win[0]}</b>: ${P.mean[o.side]}</p>
+       <p class="other">อีกฝั่งคือ <b>${lose[0]} · ${lose[1]}</b>: ${P.mean[o.side==='L'?'R':'L']}</p><div class="bel">${bel}</div>`
+    : o.side==='B'
     ? `<div class="ax">${P.title}</div><div class="tile">★</div><div class="big">ทำได้ทั้งสองแบบ</div>
        <p>ข้อฝั่ง <b>${P.L[1]}</b> และฝั่ง <b>${P.R[1]}</b> คุณทำถูกหมด วันนี้ทั้งสองแบบได้ผลกับคุณ</p>
        <p class="other"><b>${P.L[0]} · ${P.L[1]}</b>: ${P.mean.L}<br><b>${P.R[0]} · ${P.R[1]}</b>: ${P.mean.R}</p><div class="bel">${bel}</div>`
