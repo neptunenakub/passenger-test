@@ -193,6 +193,12 @@
   .predbox .pv b { font-family:"Press Start 2P",monospace; font-size:18px; color:var(--c,var(--ink)); }
   .predbox .total { --c:#262b3a; background:var(--bg); border-top:2px solid var(--ink); margin-top:4px; }
   .predbox .pt { font-family:"Kanit",sans-serif; font-size:13px; padding:2px 10px; border-radius:99px; }
+  .predbox.predhero { margin:0 6px 30px; padding:22px 22px 18px; border-color:var(--ink); }
+  .predbox.predhero h2 { font-size:28px; margin-bottom:12px; text-align:center; }
+  .predbox.predhero .pr { text-align:left; } .predbox.predhero .pn { text-align:left; }
+  .predbox.predhero .total .pv .hint { display:block; }
+  .predbox .cmp { flex:0 0 100%; font-family:"Kanit",sans-serif; font-size:15px; line-height:1.5; padding:8px 12px; border-radius:10px; background:#f4f5f8; }
+  .predbox .cmp.match { background:#dcf5ea; } .predbox .cmp.mismatch { background:#fff1e6; } .predbox .cmp.equal { background:#eef0f4; }
   .pt.over { background:#ffe5d6; color:#c2410c; } .pt.ok { background:#dcf5ea; color:#0f8a68; } .pt.under { background:#e5effb; color:#2f7fd6; }
   .rv { opacity:0; transform:translateY(10px); transition:opacity .5s, transform .5s; } .rv.show { opacity:1; transform:none; }
   #load { padding:60px 0 50px; font-size:13px; color:var(--gc); }
@@ -270,8 +276,7 @@ const bars = (rate) => `<svg class="pic" viewBox="0 0 340 190"><g font-family="K
 const PARTS = [
  /* BETA: แกน G/L (pretesting effect) หัวข้อ 1 อ่านก่อน (กฎ 72) · หัวข้อ 2 เดาก่อน (กฎ 114) */
  { id:'GL', lean:true, c:'#5b5bd6', L:['G','เดาก่อน','🎲'], R:['L','อ่านก่อน','📖'], title:'เดาก่อน หรือ อ่านก่อน', desc:'ลองเดาก่อนเรียน หรืออ่านบทเรียนก่อน แบบไหนทำให้คุณทำโจทย์ได้ดีกว่า',
-   beliefs:[['ถ้าได้ลองตอบก่อน แม้จะผิด ฉันจะจำคำตอบที่ถูกได้ดีขึ้น','L'],['ฉันอยากอ่านให้เข้าใจก่อน แล้วค่อยลงมือทำโจทย์','R'],
-            ['ฉันชอบลองเดาเองก่อน แล้วค่อยดูเฉลย','L'],['ถ้ายังไม่ได้เรียน ฉันไม่อยากเดา เพราะกลัวจำคำตอบผิดๆ ไป','R'],['การเดาผิดก่อนเรียน ทำให้ฉันอยากรู้คำตอบมากขึ้น','L']],
+   beliefs:[], pref:[['R','อ่านคำอธิบายก่อน'],['L','ลองทำก่อน']],   /* แกนนี้ใช้คำถามเดียว "ปกติคุณชอบเรียนแบบไหน" แทนข้อความเห็นด้วย-ไม่เห็นด้วย */
    lessons:[{tag:'หัวข้อที่ 1 · อ่านก่อน', h:'กฎ 72: เงินจะโตเป็น 2 เท่าเมื่อไร?', body:`
      <div class="st"><i>1</i><div><b>ดอกเบี้ยทบต้น</b> คือดอกเบี้ยปีนี้ถูกรวมเข้ากับเงินต้น ปีหน้าเลยได้ดอกจากก้อนที่ใหญ่ขึ้น</div></div>
      <div class="st"><i>2</i><div>ทางลัด <b>กฎ 72</b>: เอา <b>72 ÷ ดอกเบี้ยต่อปี</b> ใช้เลข % ได้เลย ไม่ต้องแปลงเป็นทศนิยม</div></div>
@@ -447,7 +452,9 @@ function lik(pi,si){
 const head=(P,pi,sub)=>`<div class="ph"><div class="lt">${P.L[0]} / ${P.R[0]}</div><div><h2>พาร์ท ${pi+1} · ${P.title}</h2><p>${P.desc}</p></div></div><p class="sub">${sub}</p>`;
 PARTS.forEach((P,pi)=>{
   const last = pi===3;
-  STEPS.push({pi, kind:'belief', html:`${head(P,pi,'ตอนที่ 1: คุณคิดว่าตัวเองเป็นแบบไหน')}${P.beliefs.map((b,si)=>`<div class="stmt"><h3>${b[0]}</h3>${lik(pi,si)}</div>`).join('')}`});
+  if (P.pref) STEPS.push({pi, kind:'pref', html:`${head(P,pi,'ตอนที่ 1: ก่อนเริ่ม ตอบตามที่คุณทำจริงๆ')}<div class="q"><h3>ปกติคุณชอบเรียนแบบไหน?</h3>
+      <div class="opts">${P.pref.map(([v,t])=>`<button class="o" data-pref="${v}">${t}</button>`).join('')}</div></div>`});
+  else STEPS.push({pi, kind:'belief', html:`${head(P,pi,'ตอนที่ 1: คุณคิดว่าตัวเองเป็นแบบไหน')}${P.beliefs.map((b,si)=>`<div class="stmt"><h3>${b[0]}</h3>${lik(pi,si)}</div>`).join('')}`});
   const blk=l=>`<div class="block"><span class="tagl">${l.tag}</span><h3>${l.h}</h3>${l.body}</div>`;
   if (P.guess){
     STEPS.push({pi, rk:pi+'a', kind:'lesson', html:`${head(P,pi,'ตอนที่ 2: อ่านบทเรียนหัวข้อที่ 1 (กด ถัดไป แล้วจะกลับมาดูไม่ได้)')}${P.lessons.map(blk).join('')}`});
@@ -470,6 +477,7 @@ let cur=-1;
 function stepDone(k){ const s=STEPS[k], P=PARTS[s.pi], pi=s.pi;
   if (s.kind==='belief') return P.beliefs.every((b,si)=>ST.belief[pi+'-'+si]!=null);
   if (s.kind==='lesson') return true;
+  if (s.kind==='pref') return ST.pref!=null;
   if (s.kind==='guess') return P.guess.every((q,gi)=>ST.guess[pi+'-'+gi]!=null);
   return (!P.pred || ST.pred[pi]!=null) && P.qs.every((q,qi)=>ST.ans[pi+'-'+qi]!=null && (!P.conf || ST.conf[pi+'-'+qi]!=null)); }
 function refresh(){ if(cur<0) return; const ok=stepDone(cur); document.querySelector(`[data-next="${cur}"]`).disabled=!ok; document.getElementById('h'+cur).textContent= ok?'':'ตอบให้ครบทุกข้อก่อน'; }
@@ -503,6 +511,7 @@ document.addEventListener('click', e=>{
     if (first){ const pi=d.q.split('-')[0]; ST.t[d.q]=(performance.now()-ST.t[pi])/1000; ST.t[pi]=performance.now(); } refresh(); if(!PARTS[+d.q.split('-')[0]].conf) glide(b); }
   else if (d.c){ pick('c'); ST.conf[d.c]=+d.v; refresh(); glide(b); }
   else if (d.g){ pick('g'); ST.guess[d.g]=+d.v; refresh(); glide(b); }
+  else if (d.pref){ document.querySelectorAll('[data-pref]').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); ST.pref=d.pref; refresh(); glide(b); }
   else if (d.next!=null){ const k=+d.next, s=STEPS[k];
     if (s.kind==='lesson') ST.read[s.rk]=(performance.now()-ST.read[s.rk])/1000;
     document.getElementById('s'+k).querySelectorAll('button').forEach(x=>x.disabled=true);
@@ -517,7 +526,7 @@ function finish(){
   OUT=[]; let correctAll=0;
   PARTS.forEach((P,pi)=>{
     const bel=P.beliefs.reduce((s,b,si)=>s+(b[1]==='L'?1:-1)*ST.belief[pi+'-'+si],0);
-    const belL=Math.round(50+bel/(3*P.beliefs.length)*50);
+    const belL= P.pref ? (ST.pref==='L'?100:ST.pref==='R'?0:50) : Math.round(50+bel/(3*P.beliefs.length)*50);
     let L=0,Rr=0,tL=0,tR=0,score=0;
     P.qs.forEach((q,qi)=>{ const k=ok(pi,qi); score+=k; if(q.s==='L'){L+=k;tL+=ST.t[pi+'-'+qi]||0} else if(q.s==='R'){Rr+=k;tR+=ST.t[pi+'-'+qi]||0} });
     correctAll+=score;
@@ -534,24 +543,28 @@ function finish(){
     if (P.id!=='CO' && pctL===50) tie=true;
     const qL=P.qs.filter(q=>q.s==='L').length||1, qR=P.qs.filter(q=>q.s==='R').length||1;
     const side = P.id==='CO' ? (pctL>=50?'L':'R') : pctL>50?'L':pctL<50?'R':((tL/qL)<=(tR/qR)?'L':'R');
-    OUT.push({P,pi,belL,pctL,side,tie,score,d,cL:L,cR:Rr,nL:P.qs.filter(q=>q.s==='L').length,nR:P.qs.filter(q=>q.s==='R').length});
+    const prefCheck = P.pref&&ST.pref ? (d===0?'equal':ST.pref===side?'match':'mismatch') : undefined;
+    OUT.push({P,pi,belL,pctL,side,tie,score,d,prefCheck,cL:L,cR:Rr,nL:P.qs.filter(q=>q.s==='L').length,nR:P.qs.filter(q=>q.s==='R').length});
   });
   const P0=PARTS[0], guessOk=P0.guess?P0.guess.reduce((a,q,gi)=>a+(ST.guess['0-'+gi]===q.a?1:0),0):0;
   const code=OUT.map(o=>W(o)[0]).join(''), UNKNOWN=code.includes('?'), BOTH=!UNKNOWN&&code.includes('★'), T=UNKNOWN?{g:{gc:'#626a7c',gb:'#eef0f4',name:'ยังสรุปไทป์',desc:'บางแกนยังบอกไม่ได้ เพราะคะแนนสองฝั่งเท่ากัน'},m:{name:'ไม่ได้',desc:'ลองเล่นฉบับเต็ม 21 ข้อ จะได้ข้อมูลมากขึ้น'}}:BOTH?allround(code):typeOf(code);
   if (UNKNOWN) mystery(code);
-  const match=OUT.filter(o=>(o.side==='L'||o.side==='R') && o.belL!==50 && (o.belL>50?'L':'R')===o.side).length;
-  R={v:2, page:'beta', test:TEST||undefined, mode:FULL?'full':'quick', type:code, total:correctAll+'/'+NQ,
+  const isMatch=o=> o.P.pref ? o.prefCheck==='match' : ((o.side==='L'||o.side==='R') && o.belL!==50 && (o.belL>50?'L':'R')===o.side);
+  const match=OUT.filter(isMatch).length;
+  R={v:3, page:'beta', test:TEST||undefined, mode:FULL?'full':'quick', type:code, total:correctAll+'/'+NQ,
+     preference: ST.pref==='R'?'read_first':ST.pref==='L'?'try_first':undefined,
      parts:OUT.map(o=>({axis:o.P.id, real:W(o)[0], tie:o.tie||undefined,
        realPct:o.P.lean?null:(o.tie||o.side==='U'||o.side==='B'?50:o.side==='L'?o.pctL:100-o.pctL),
-       lean:o.P.lean?(o.tie?'tie':Math.abs(o.d)>0.5?'clear':'slight'):undefined,
+       prefCheck:o.prefCheck,
        sides:o.P.id==='CO'?undefined:{[o.P.L[0]]:o.cL+'/'+o.nL,[o.P.R[0]]:o.cR+'/'+o.nR},
-       guessCorrect:o.P.guess?guessOk+'/'+o.P.guess.length:undefined, believed:o.belL>50?o.P.L[0]:o.belL<50?o.P.R[0]:'-', believedPct:Math.max(o.belL,100-o.belL), match:((o.side==='L'||o.side==='R') && o.belL!==50 && (o.belL>50?'L':'R')===o.side), correct:o.score+'/'+o.P.qs.length, pred:ST.pred[o.pi]!=null?ST.pred[o.pi]+'/'+o.P.qs.length:undefined})),
+       guessCorrect:o.P.guess?guessOk+'/'+o.P.guess.length:undefined, believed:o.belL>50?o.P.L[0]:o.belL<50?o.P.R[0]:'-', believedPct:o.P.pref?undefined:Math.max(o.belL,100-o.belL), match:isMatch(o), correct:o.score+'/'+o.P.qs.length, pred:ST.pred[o.pi]!=null?ST.pred[o.pi]+'/'+o.P.qs.length:undefined})),
      readSec:Object.values(ST.read).map(x=>Math.round(x))};
 
   document.getElementById('landing').style.display='none'; flow.style.display='none';
   document.getElementById('bar').style.width='100%';
   const res=document.getElementById('result'); res.style.display='block';
   res.innerHTML = `
+    ${predBox()}
     <div class="rhero2 pxbox" style="--gc:${T.g.gc};--gb:${T.g.gb}">
       <div class="unlock px rv">${UNKNOWN?'MORE DATA NEEDED':'NEW CHARACTER UNLOCKED!'}</div>
       <div class="rgrid">
@@ -565,12 +578,11 @@ function finish(){
     </div>
     <div id="after" class="rv">
     <p class="hint" style="text-align:center;margin:-14px 0 20px">📸 แคปหน้าจอไปอวดเพื่อนได้เลย</p>
-    ${predBox()}
     <div class="quote" style="--gc:${T.g.gc}">"ความรู้สึกว่าเข้าใจ ไม่เท่ากับการทำได้เอง"<small>The Passenger Test วัดอย่างที่สอง</small></div>
     <h2 style="margin:0 0 16px">ผลแต่ละแกน <span class="hint">(แตะแต่ละแถวเพื่อดูคำอธิบาย)</span></h2>
     <div class="tbl2 pxbox"><div id="rows">${OUT.map((o,k)=>{ const P=o.P, pR=100-o.pctL, pct=(o.side==='U'||o.side==='B')?50:o.side==='L'?o.pctL:pR, win=W(o);
       return `<div class="row${k===0?' on':''}" data-row="${k}" style="--c:${P.c}">
-        <div class="lab"><span data-x="${pR}" style="left:50%">${o.tie?`<b>สูสี</b> เอนไป${win[1]}`:P.lean?leanTxt(o):`<b>${pct}%</b> ${win[1]}`}</span></div>
+        <div class="lab"><span data-x="${pR}" style="left:50%">${P.pref&&o.prefCheck?`<b>${CMP_SHORT[o.prefCheck]}</b>`:o.tie?`<b>สูสี</b> เอนไป${win[1]}`:P.lean?leanTxt(o):`<b>${pct}%</b> ${win[1]}`}</span></div>
         <div class="trk"><div class="dot" data-x="${pR}" style="left:50%"></div></div>
         <div class="ends"><span class="${o.side==='L'||o.side==='B'?'w':''}">${P.L[0]} · ${P.L[1]}</span><span class="${o.side==='R'||o.side==='B'?'w':''}">${P.R[1]} · ${P.R[0]}</span></div></div>`; }).join('')}</div>
       <div class="panel" id="panel"></div></div>
@@ -591,9 +603,10 @@ function predBox(){
   const rows=PARTS.map((P,pi)=>{ if(!P.pred) return '';
     const x=ST.pred[pi]||0, y=P.qs.reduce((a,q,qi)=>a+ok(pi,qi),0); tp+=x; tc+=y; tn+=P.qs.length;
     const tag = x>y?'<span class="pt over">ทายเกิน</span>':x===y?'<span class="pt ok">ทายตรง</span>':'<span class="pt under">ทำได้มากกว่าที่ทาย</span>';
-    return `<div class="pr" style="--c:${P.c}"><span class="pn">พาร์ท ${pi+1} · ${P.title}</span><span class="pv">คุณทาย <b>${x}</b> ข้อ ทำได้ <b>${y}</b> ข้อ</span>${tag}</div>`; }).join('');
+    const o=OUT&&OUT[pi], cmp=P.pref&&o?cmpTxt(o):'';
+    return `<div class="pr" style="--c:${P.c}"><span class="pn">พาร์ท ${pi+1} · ${P.title}</span><span class="pv">คุณทาย <b>${x}</b> ข้อ ทำได้ <b>${y}</b> ข้อ</span>${tag}${cmp?`<div class="cmp ${o.prefCheck}">${cmp}</div>`:''}</div>`; }).join('');
   const tag = tp>tc?'<span class="pt over">ทายเกิน</span>':tp===tc?'<span class="pt ok">ทายตรง</span>':'<span class="pt under">ทำได้มากกว่าที่ทาย</span>';
-  return `<div class="predbox pxbox"><h2>ทายไว้ vs ทำได้จริง</h2>${rows}
+  return `<div class="predbox predhero pxbox"><h2>ทายไว้ vs ทำได้จริง</h2>${rows}
     <div class="pr total"><span class="pn">รวม</span><span class="pv">คุณทาย <b>${tp}</b> ข้อ ทำได้ <b>${tc}</b> ข้อ <span class="hint">(จาก ${tn} ข้อ)</span></span>${tag}</div></div>`;
 }
 function reveal(code, res){
@@ -609,6 +622,17 @@ function reveal(code, res){
         setTimeout(fireworks, 350);
         setTimeout(()=>res.querySelectorAll('[data-x]').forEach(x=>x.style.left=clamp(+x.dataset.x, x.tagName==='SPAN'?14:3, x.tagName==='SPAN'?86:97)+'%'), 150+rv.length*350); } })();
   }, 1800);
+}
+/* เทียบสิ่งที่ชอบ (ST.pref: 'R'=อ่านก่อน, 'L'=ลองทำก่อน) กับคะแนนจริงของสองหัวข้อ ไม่สรุปว่าคนเป็นสายไหน */
+const CMP_SHORT={match:'ตรงกับที่คุณคิด', mismatch:'ไม่ตรงกับที่คุณคิด', equal:'สองวิธีได้เท่ากัน'};
+function cmpTxt(o){
+  if (!o.prefCheck) return '';
+  const like = ST.pref==='R' ? 'อ่านก่อน' : 'ลองทำก่อน';
+  const g=`เดาก่อนได้ ${o.cL}/${o.nL}`, r=`อ่านก่อนได้ ${o.cR}/${o.nR}`;
+  const [a,b] = o.prefCheck==='equal' ? (ST.pref==='R'?[r,g]:[g,r]) : (o.side==='L'?[g,r]:[r,g]);
+  if (o.prefCheck==='match') return `<b>ตรงกับที่คุณคิด:</b> คุณชอบ${like} และ${a} ${b}`;
+  if (o.prefCheck==='mismatch') return `<b>ผลออกมาไม่ตรงกับที่คุณคิด:</b> คุณชอบ${like} แต่${a} ${b}`;
+  return `<b>สองวิธีได้เท่ากัน:</b> คุณชอบ${like} ${a} ${b}`;
 }
 const leanTxt=o=> `<b>${Math.abs(o.d)>0.5?'เอนไปทาง':'เอนเล็กน้อยไปทาง'}</b> ${o.P[o.side][1]}`;
 const W=o=> o.side==='U' ? ['?','ยังบอกไม่ได้','❔'] : o.side==='B' ? ['★','ทำได้ทั้งสองแบบ','🌟'] : o.P[o.side];
@@ -628,7 +652,12 @@ function panel(k){
   const bel = bs===null ? 'ก่อนเริ่ม คุณบอกว่าไม่เอียงไปทางไหน'
     : `ก่อนเริ่ม คุณคิดว่าเอียงไปทาง <b>${P[bs][1]}</b> (${bs==='L'?o.belL:100-o.belL}%) → ${o.side==='B'?'วันนี้คุณทำได้ทั้งสองแบบ 🌟':o.side==='U'?'วันนี้ยังวัดไม่ได้ว่าตรงไหม':bs===o.side?'✓ ตรงกับที่วัดได้':'<b>👀 ไม่ตรงกับที่วัดได้!</b>'}`;
   const el=document.getElementById('panel'); el.style.setProperty('--c',P.c);
-  el.innerHTML = o.tie
+  el.innerHTML = P.pref && o.prefCheck
+    ? `<div class="ax">${P.title}</div><div class="big">${CMP_SHORT[o.prefCheck]}</div>
+       <p>${cmpTxt(o)}</p>
+       <p class="other">หัวข้ออ่านก่อน คือกฎ 72 (อ่านบทเรียนก่อนทำโจทย์) · หัวข้อเดาก่อน คือกฎ 114 (เดาก่อน แล้วค่อยอ่านพร้อมเฉลย)</p>
+       <p class="muted">หัวข้อละ ${o.nL} ข้อ ผลนี้บอกแค่ว่าวันนี้ หัวข้อนี้ วิธีไหนได้คะแนนมากกว่า</p>`
+    : o.tie
     ? `<div class="ax">${P.title}</div><div class="tile">${win[0]}</div><div class="big"><b>สูสี</b> → ${win[1]}</div>
        <p>ข้อฝั่ง <b>${P.L[1]}</b> กับฝั่ง <b>${P.R[1]}</b> คุณทำได้เท่ากัน เลยตัดสินจากความเร็วในการตอบ ฝั่งที่คุณตอบเร็วกว่าคือ <b>${win[1]}</b> คุณจึงได้ <b>${win[0]}</b>: ${P.mean[o.side]}</p>
        <p class="other">อีกฝั่งคือ <b>${lose[0]} · ${lose[1]}</b>: ${P.mean[o.side==='L'?'R':'L']}</p><div class="bel">${bel}</div>`
@@ -675,7 +704,7 @@ function fireworks(){
 if (location.hash==='#demo'){
   PARTS.forEach((P,pi)=>{ P.beliefs.forEach((b,si)=>ST.belief[pi+'-'+si]= b[1]==='L'?2:-1); ST.pred[pi]=4; ST.read[pi]=20;
     P.qs.forEach((q,qi)=>{ ST.ans[pi+'-'+qi]=(pi+qi)%3?q.a:(q.a+1)%4; ST.t[pi+'-'+qi]=5+qi; ST.conf[pi+'-'+qi]=0; }); });
-  history.replaceState('',document.title,location.pathname+location.search); finish();
+  ST.pref='R'; history.replaceState('',document.title,location.pathname+location.search); finish();
 } else route();
 </script>
 </body>
