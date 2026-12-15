@@ -437,7 +437,7 @@ PARTS.forEach((P,pi)=>{
       ${P.conf?`<div class="conf"><div class="k">มั่นใจแค่ไหนว่าข้อนี้ถูก?</div><div class="opts">${['แน่ใจมาก','ค่อนข้างแน่ใจ','เดา'].map((t,ci)=>`<button class="o" data-c="${pi}-${qi}" data-v="${ci}">${t}</button>`).join('')}</div></div>`:''}</div>`).join('')}</div>`});
 });
 STEPS.forEach((s,k)=>{ const d=document.createElement('section'); d.className='stepv'; d.style.setProperty('--c',PARTS[s.pi].c); d.id='s'+k;
-  d.innerHTML = s.html + `<div class="nextbar"><button class="btn" data-next="${k}" disabled>${k===STEPS.length-1?'See result 🎆':'ถัดไป →'}</button><span class="hint" id="h${k}">ตอบให้ครบทุกข้อก่อน</span></div>`;
+  d.innerHTML = s.html + `<div class="nextbar"><button class="btn" data-next="${k}" disabled>${k===STEPS.length-1?'ดูผลของฉัน 🎆':'ถัดไป →'}</button><span class="hint" id="h${k}">ตอบให้ครบทุกข้อก่อน</span></div>`;
   flow.appendChild(d); });
 
 let cur=-1;
@@ -495,20 +495,20 @@ function finish(){
     if (P.id==='CO'){
       const gaps=[]; [0,1,3].forEach(p=>{ const s=PARTS[p].qs.reduce((a,q,qi)=>a+ok(p,qi),0); gaps.push((ST.pred[p]-s)/PARTS[p].qs.length); });
       const w=[1,.6,.3]; gaps.push(P.qs.reduce((a,q,qi)=>a+(w[ST.conf[pi+'-'+qi]]-ok(pi,qi)),0)/P.qs.length);
-      pctL=Math.round(clamp(50-gaps.reduce((a,b)=>a+b,0)/gaps.length*100,3,97)); if(pctL===50) pctL=51;
+      pctL=Math.round(clamp(50-gaps.reduce((a,b)=>a+b,0)/gaps.length*100,3,97)); 
     } else {
       const nL=P.qs.filter(q=>q.s==='L').length, nR=P.qs.filter(q=>q.s==='R').length;
       pctL = Math.round(50 + (L/nL - Rr/nR)*50);
-      if (pctL===50){ tie=true; pctL = (tL/nL)<=(tR/nR) ? 51 : 49; }
       pctL = clamp(pctL,1,99);
     }
-    const side = pctL>50?'L':'R';
+    const side = pctL>50?'L':pctL<50?'R':'U';
     OUT.push({P,pi,belL,pctL,side,tie,score});
   });
-  const code=OUT.map(o=>o.P[o.side][0]).join(''), T=typeOf(code);
-  const match=OUT.filter(o=>o.belL!==50 && (o.belL>50?'L':'R')===o.side).length;
+  const code=OUT.map(o=>W(o)[0]).join(''), UNKNOWN=code.includes('?'), T=UNKNOWN?{g:{gc:'#626a7c',gb:'#eef0f4',name:'ยังสรุปไทป์',desc:'บางแกนยังบอกไม่ได้ เพราะคะแนนสองฝั่งเท่ากัน'},m:{name:'ไม่ได้',desc:'ลองเล่นฉบับเต็ม 20 ข้อ จะได้ข้อมูลมากขึ้น'}}:typeOf(code);
+  if (UNKNOWN) mystery(code);
+  const match=OUT.filter(o=>o.side!=='U' && o.belL!==50 && (o.belL>50?'L':'R')===o.side).length;
   R={v:1, test:new URLSearchParams(location.search).has('test')||undefined, mode:FULL?'full':'quick', type:code, total:correctAll+'/'+NQ,
-     parts:OUT.map(o=>({axis:o.P.id, real:o.P[o.side][0], realPct:(o.side==='L'?o.pctL:100-o.pctL), believed:o.belL>50?o.P.L[0]:o.belL<50?o.P.R[0]:'-', believedPct:Math.max(o.belL,100-o.belL), match:(o.belL!==50 && (o.belL>50?'L':'R')===o.side), correct:o.score+'/'+o.P.qs.length, pred:ST.pred[o.pi]!=null?ST.pred[o.pi]+'/'+o.P.qs.length:undefined})),
+     parts:OUT.map(o=>({axis:o.P.id, real:W(o)[0], realPct:(o.side==='U'?50:o.side==='L'?o.pctL:100-o.pctL), believed:o.belL>50?o.P.L[0]:o.belL<50?o.P.R[0]:'-', believedPct:Math.max(o.belL,100-o.belL), match:(o.side!=='U' && o.belL!==50 && (o.belL>50?'L':'R')===o.side), correct:o.score+'/'+o.P.qs.length, pred:ST.pred[o.pi]!=null?ST.pred[o.pi]+'/'+o.P.qs.length:undefined})),
      readSec:Object.values(ST.read).map(x=>Math.round(x))};
 
   document.getElementById('landing').style.display='none'; flow.style.display='none';
@@ -516,13 +516,13 @@ function finish(){
   const res=document.getElementById('result'); res.style.display='block';
   res.innerHTML = `
     <div class="rhero2 pxbox" style="--gc:${T.g.gc};--gb:${T.g.gb}">
-      <div class="unlock px rv">NEW CHARACTER UNLOCKED!</div>
+      <div class="unlock px rv">${UNKNOWN?'MORE DATA NEEDED':'NEW CHARACTER UNLOCKED!'}</div>
       <div class="rgrid">
         <div class="stage"><div id="load" class="px">ANALYZING<span id="dots"></span><div class="pbar"><i id="pfill"></i></div></div>
           <canvas id="sprCv" class="spr" width="30" height="20" aria-label="ตัวละคร ${code}"></canvas></div>
         <div class="who rv"><div class="lead">ไทป์การเรียนของคุณวันนี้คือ</div><h1>${T.g.name}<br>${T.m.name}</h1><div class="code px">${code}</div>
-          <p class="tagline">${T.g.desc}<br>${T.m.desc}<br><span class="hint">ท่าประจำตัว: ${POSE_NAME[code.slice(2)]}</span></p>
-          <div class="badges">${OUT.map(o=>`<div class="bdg" style="--c:${o.P.c}"><i>${o.P[o.side][0]}</i>${o.P[o.side][1]}</div>`).join('')}</div></div>
+          <p class="tagline">${T.g.desc}<br>${T.m.desc}<br>${UNKNOWN?'':`<span class="hint">ท่าประจำตัว: ${POSE_NAME[code.slice(2)]}</span>`}</p>
+          <div class="badges">${OUT.map(o=>`<div class="bdg" style="--c:${o.P.c}"><i>${W(o)[0]}</i>${W(o)[1]}</div>`).join('')}</div></div>
       </div>
       <div class="grass rv"></div>
     </div>
@@ -530,9 +530,9 @@ function finish(){
     <p class="hint" style="text-align:center;margin:-14px 0 20px">📸 แคปหน้าจอไปอวดเพื่อนได้เลย</p>
     <div class="quote" style="--gc:${T.g.gc}">"ความรู้สึกว่าเข้าใจ ไม่เท่ากับการทำได้เอง"<small>The Passenger Test วัดอย่างที่สอง</small></div>
     <h2 style="margin:0 0 16px">ผลแต่ละแกน <span class="hint">(แตะแต่ละแถวเพื่อดูคำอธิบาย)</span></h2>
-    <div class="tbl2 pxbox"><div id="rows">${OUT.map((o,k)=>{ const P=o.P, pR=100-o.pctL, pct=o.side==='L'?o.pctL:pR, win=P[o.side];
+    <div class="tbl2 pxbox"><div id="rows">${OUT.map((o,k)=>{ const P=o.P, pR=100-o.pctL, pct=o.side==='U'?50:o.side==='L'?o.pctL:pR, win=W(o);
       return `<div class="row${k===0?' on':''}" data-row="${k}" style="--c:${P.c}">
-        <div class="lab"><span data-x="${pR}" style="left:50%"><b>${pct}%</b> ${win[1]}</span></div>
+        <div class="lab"><span data-x="${pR}" style="left:50%">${o.side==='U'?'<b>?</b> ยังบอกไม่ได้':`<b>${pct}%</b> ${win[1]}`}</span></div>
         <div class="trk"><div class="dot" data-x="${pR}" style="left:50%"></div></div>
         <div class="ends"><span class="${o.side==='L'?'w':''}">${P.L[0]} · ${P.L[1]}</span><span class="${o.side==='R'?'w':''}">${P.R[1]} · ${P.R[0]}</span></div></div>`; }).join('')}</div>
       <div class="panel" id="panel"></div></div>
@@ -541,7 +541,7 @@ function finish(){
       <p class="muted" style="margin:0">ไทป์นี้คือผลของวันนี้ หัวข้อนี้ จากโจทย์ ${NQ} ข้อ ไม่ใช่ตัวตนถาวร ลองเรื่องอื่นอาจได้ไทป์อื่น</p></div>
     <div class="vote"><div class="big">ชอบไหม? โหวตให้ JubJai 🧡</div><p style="margin:6px 0 0">${VOTE_HOW || (BOOTH?'โหวตได้ที่ '+BOOTH:'โหวตได้ที่บูธของเรา')}</p></div>
     ${FORM.action&&FORM.entry?`<div class="card" style="text-align:center"><h3 style="margin:0">ช่วยงานวิจัยของเรา</h3><p class="muted">ส่งผลแบบไม่ระบุชื่อ</p><button class="btn" id="sendBtn" style="--c:var(--p2)">ส่งผลของฉัน</button><p class="muted" id="sendMsg"></p></div>`:''}
-    <div class="btnrow"><button class="btn" style="--c:${T.g.gc}" onclick="location.hash='types-${code}'">ดูไทป์ทั้ง 16 แบบ</button><button class="btn ghost" onclick="location.href=location.pathname+location.search">ทำอีกครั้ง</button></div></div>`;
+    <div class="btnrow"><button class="btn" style="--c:${T.g.gc}" onclick="location.hash='${UNKNOWN?'types':'types-'+code}'">ดูไทป์ทั้ง 16 แบบ</button><button class="btn ghost" onclick="location.href=location.pathname+location.search">ทำอีกครั้ง</button></div></div>`;
   res.querySelectorAll('[data-row]').forEach(r=>r.addEventListener('click',()=>{ res.querySelectorAll('.row').forEach(x=>x.classList.remove('on')); r.classList.add('on'); panel(+r.dataset.row); }));
   panel(0); window.scrollTo({top:0});
   const sb=document.getElementById('sendBtn'); if(sb) sb.onclick=send;
@@ -561,14 +561,21 @@ function reveal(code, res){
         setTimeout(()=>res.querySelectorAll('[data-x]').forEach(x=>x.style.left=clamp(+x.dataset.x, x.tagName==='SPAN'?14:3, x.tagName==='SPAN'?86:97)+'%'), 150+rv.length*350); } })();
   }, 1800);
 }
+const W=o=> o.side==='U' ? ['?','ยังบอกไม่ได้','❔'] : o.P[o.side];
+function mystery(code){ sprite('VSCM'); const g='#3a3f5c';
+  SPF[code]=SPF['VSCM'].map(f=>({pix:f.pix.map(p=>[p[0],p[1],g])})); SPX[code]=SPF[code][0].pix; }
 function panel(k){
-  const o=OUT[k], P=o.P, win=P[o.side], lose=P[o.side==='L'?'R':'L'], pct=o.side==='L'?o.pctL:100-o.pctL;
+  const o=OUT[k], P=o.P, win=W(o), lose=P[o.side==='L'?'R':'L'], pct=o.side==='L'?o.pctL:100-o.pctL;
   const bs=o.belL>50?'L':o.belL<50?'R':null;
   const bel = bs===null ? 'ก่อนเริ่ม คุณบอกว่าไม่เอียงไปทางไหน'
-    : `ก่อนเริ่ม คุณคิดว่าเอียงไปทาง <b>${P[bs][1]}</b> (${bs==='L'?o.belL:100-o.belL}%) → ${bs===o.side?'✓ ตรงกับที่วัดได้':'<b>👀 ไม่ตรงกับที่วัดได้!</b>'}`;
+    : `ก่อนเริ่ม คุณคิดว่าเอียงไปทาง <b>${P[bs][1]}</b> (${bs==='L'?o.belL:100-o.belL}%) → ${o.side==='U'?'วันนี้ยังวัดไม่ได้ว่าตรงไหม':bs===o.side?'✓ ตรงกับที่วัดได้':'<b>👀 ไม่ตรงกับที่วัดได้!</b>'}`;
   const el=document.getElementById('panel'); el.style.setProperty('--c',P.c);
-  el.innerHTML = `<div class="ax">${P.title}</div><div class="tile">${win[0]}</div><div class="big"><b>${pct}%</b> ${win[1]}</div>
-    <p>คุณได้ <b>${win[0]}</b>${o.tie?' (สูสี ตัดสินจากความเร็วในการตอบ)':''}: ${P.mean[o.side]}</p>
+  el.innerHTML = o.side==='U'
+    ? `<div class="ax">${P.title}</div><div class="tile">?</div><div class="big">ยังบอกไม่ได้</div>
+       <p>ข้อฝั่ง <b>${P.L[1]}</b> กับฝั่ง <b>${P.R[1]}</b> คุณทำได้เท่ากัน วันนี้จึงยังบอกไม่ได้ว่าคุณเอียงไปทางไหน ลองฉบับเต็ม 20 ข้อจะได้ข้อมูลมากขึ้น</p>
+       <p class="other"><b>${P.L[0]} · ${P.L[1]}</b>: ${P.mean.L}<br><b>${P.R[0]} · ${P.R[1]}</b>: ${P.mean.R}</p><div class="bel">${bel}</div>`
+    : `<div class="ax">${P.title}</div><div class="tile">${win[0]}</div><div class="big"><b>${pct}%</b> ${win[1]}</div>
+    <p>คุณได้ <b>${win[0]}</b>: ${P.mean[o.side]}</p>
     <p class="other">อีกฝั่งคือ <b>${lose[0]} · ${lose[1]}</b>: ${P.mean[o.side==='L'?'R':'L']}</p><div class="bel">${bel}</div>`;
 }
 function send(){
