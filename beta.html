@@ -1,0 +1,682 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Passenger Test (beta) · คุณเรียนแบบไหนจริงๆ?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#262b3a; --soft:#626a7c; --line:#e4e7ee; --bg:#f4f5f8;
+          --p1:#5b5bd6; --p2:#13a37f; --p3:#f08a24; --p4:#d6457a; --ag:#13a37f; --dg:#7a5bd6; }
+  * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { margin:0; background:#fff; color:var(--ink); font-family:"Sarabun",system-ui,sans-serif; font-size:17px; line-height:1.55; }
+  h1,h2,h3,.k { font-family:"Kanit",sans-serif; }
+  a { color:inherit; text-decoration:none; }
+
+  /* ---------- header ---------- */
+  header.nav { position:sticky; top:0; z-index:30; background:#fff; box-shadow:0 1px 0 var(--line); }
+  header .in { max-width:1100px; margin:0 auto; display:flex; align-items:center; gap:22px; padding:10px 18px; }
+  .logo { font-family:"Kanit",sans-serif; font-weight:600; font-size:19px; white-space:nowrap; } .logo span { color:var(--p1); }
+  .links { display:flex; gap:18px; align-items:center; font-family:"Kanit",sans-serif; font-size:16px; color:var(--soft); }
+  .links > a, .dd > button { padding:8px 2px; border:0; background:none; font:inherit; color:inherit; cursor:pointer; border-bottom:3px solid transparent; }
+  .links .act { color:var(--ink); border-bottom-color:var(--p1); }
+  .dd { position:relative; }
+  .mega { display:none; position:absolute; left:50%; transform:translateX(-50%); top:44px; width:min(720px,94vw); background:#fff; border-radius:16px; box-shadow:0 18px 50px rgba(30,40,70,.18); padding:18px 20px 8px; }
+  .dd.open .mega { display:block; animation:megaIn .18s ease-out; }
+  @keyframes megaIn { from { opacity:0; } to { opacity:1; } }
+  .mega::before { content:""; position:absolute; left:0; right:0; top:-14px; height:14px; }
+  .chip img { width:30px; display:block; margin:0 auto 2px; }
+  .mega .g h4 { margin:6px 0 2px; font-family:"Kanit",sans-serif; font-size:16px; color:var(--ink); }
+  .mega .g p { margin:0 0 8px; font-size:14px; color:var(--soft); }
+  .chips { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px; }
+  .chip { border-radius:10px; background:var(--gb); border-top:4px solid var(--gc); padding:7px 4px; text-align:center; cursor:pointer; font-family:"Kanit",sans-serif; color:var(--ink); font-size:14px; line-height:1.3; }
+  .chip small { display:block; color:var(--gc); font-size:12px; letter-spacing:.05em; }
+  .chip:hover { filter:brightness(.97); }
+  .cta { margin-left:auto; font-family:"Kanit",sans-serif; background:var(--p1); color:#fff; border-radius:99px; padding:9px 20px; white-space:nowrap; }
+  .bar { height:4px; background:var(--line); } .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--p1),var(--p2),var(--p3),var(--p4)); transition:width .4s; }
+  @media (max-width:700px){ header .in { gap:12px; } .links { gap:12px; font-size:14px; } .links > a { display:none; } .cta { padding:7px 14px; font-size:14px; } .logo { font-size:16px; } .chips { grid-template-columns:repeat(2,1fr); } .mega { position:fixed; top:56px; left:3vw; transform:none; max-height:80vh; overflow:auto; } }
+
+  @keyframes fade { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+  .view { display:none; } .view.on { display:block; }
+
+  /* ---------- landing ---------- */
+  .hero { background:var(--bg); text-align:center; padding:46px 18px 120px; position:relative; overflow:hidden; }
+  .hero::after { content:""; position:absolute; left:-10%; right:-10%; bottom:-60px; height:140px; background:#fff; transform:rotate(-2deg); }
+  .hero .mark { font-size:60px; line-height:1; }
+  .hero h1 { font-size:clamp(34px,7vw,58px); margin:14px 0 6px; line-height:1.1; }
+  .hero p { color:var(--soft); margin:0; font-size:18px; }
+  .steps { max-width:1000px; margin:-96px auto 0; padding:0 18px; display:grid; gap:16px; grid-template-columns:repeat(3,1fr); position:relative; z-index:2; }
+  .sc { background:#fff; border-radius:14px; box-shadow:0 10px 30px rgba(30,40,70,.1); border-top:5px solid var(--c); padding:22px; position:relative; overflow:hidden; }
+  .sc .ill { font-size:54px; position:absolute; right:18px; top:12px; }
+  .sc .tg { display:inline-block; font-family:"Kanit",sans-serif; font-size:13px; padding:2px 10px; border-radius:99px; background:color-mix(in srgb,var(--c) 14%,#fff); color:var(--c); margin-top:42px; }
+  .sc h3 { margin:8px 0 4px; font-size:21px; } .sc p { margin:0; color:var(--soft); font-size:16px; }
+  .letters { max-width:720px; margin:30px auto 0; padding:0 18px; display:grid; grid-template-columns:repeat(4,1fr); gap:10px; text-align:center; }
+  .letters div { border-radius:12px; padding:10px 4px; background:var(--bg); font-family:"Kanit",sans-serif; font-size:14px; color:var(--soft); }
+  .letters b { display:block; font-size:22px; color:var(--c); }
+
+  /* ---------- test flow ---------- */
+  main { max-width:820px; margin:0 auto; padding:30px 18px 60px; }
+  .stepv { display:none; } .stepv.on { display:block; animation:fade .45s ease; }
+  .ph { border-radius:18px; padding:20px 22px; color:#fff; background:var(--c); display:flex; align-items:center; gap:16px; }
+  .ph .lt { font-family:"Kanit",sans-serif; font-size:30px; font-weight:700; background:rgba(255,255,255,.18); border-radius:14px; padding:6px 12px; white-space:nowrap; }
+  .ph h2 { margin:0; font-size:23px; } .ph p { margin:2px 0 0; opacity:.92; font-size:15px; }
+  .sub { font-family:"Kanit",sans-serif; color:var(--soft); margin:18px 0 0; font-size:15px; }
+  .stmt { padding:26px 0 22px; border-bottom:1px solid var(--line); }
+  .stmt h3 { font-size:20px; margin:0 0 16px; text-align:center; font-weight:500; }
+  .lik { display:flex; align-items:center; justify-content:center; gap:clamp(6px,2.2vw,18px); }
+  .lik .lb { font-family:"Kanit",sans-serif; font-size:15px; width:76px; } .lik .lb.a { color:var(--ag); text-align:right; } .lik .lb.d { color:var(--dg); }
+  .lik button { border-radius:50%; background:#fff; cursor:pointer; padding:0; transition:.15s; border:2.5px solid; position:relative; }
+  .lik button:hover { transform:scale(1.08); }
+  .lik button.sel { background:currentColor; }
+  .lik button.sel::after { content:"✓"; color:#fff; position:absolute; inset:0; display:grid; place-items:center; font-weight:700; }
+  .likl { display:none; }
+  @media (max-width:520px){ .lik .lb { display:none; } .likl { display:flex; justify-content:space-between; font-family:"Kanit",sans-serif; font-size:13px; margin-top:8px; } .likl .a { color:var(--ag); } .likl .d { color:var(--dg); } }
+  .block { background:var(--bg); border-radius:18px; padding:20px; margin:22px 0; }
+  .block h3 { margin:0 0 6px; font-size:20px; }
+  .tagl { display:inline-block; font-family:"Kanit",sans-serif; font-size:13px; padding:2px 10px; border-radius:99px; background:#fff; color:var(--c); margin-bottom:6px; }
+  .st { display:flex; gap:12px; margin:10px 0; } .st > i { font-style:normal; flex:0 0 28px; height:28px; border-radius:50%; background:#fff; color:var(--c); display:grid; place-items:center; font-family:"Kanit",sans-serif; font-weight:600; }
+  .note { background:#fff; border-radius:12px; padding:10px 14px; font-size:16px; margin-top:8px; }
+  .ex { display:grid; grid-template-columns:1fr auto; gap:8px 10px; } .ex div { background:#fff; border-radius:10px; padding:9px 12px; } .ex .r { font-family:"Kanit",sans-serif; color:var(--c); }
+  .q { padding:22px 0; border-bottom:1px solid var(--line); }
+  .q h3 { font-size:19px; margin:0 0 12px; font-weight:500; }
+  .q .num { font-family:"Kanit",sans-serif; color:var(--c); font-size:14px; }
+  .opts { display:grid; grid-template-columns:1fr 1fr; gap:10px; } .opts.one { grid-template-columns:1fr; }
+  .o { font:inherit; font-size:17px; text-align:center; padding:13px 10px; border-radius:12px; border:2px solid var(--line); background:#fff; color:var(--ink); cursor:pointer; transition:.12s; }
+  .o:hover { border-color:color-mix(in srgb,var(--c) 50%,#fff); }
+  .o.sel { border-color:var(--c); background:color-mix(in srgb,var(--c) 10%,#fff); font-weight:600; }
+  .conf { margin-top:10px; } .conf .k { font-size:14px; color:var(--soft); margin-bottom:6px; }
+  .conf .opts { grid-template-columns:repeat(3,1fr); } .conf .o { font-size:15px; padding:9px 4px; }
+  .pred .opts { grid-template-columns:repeat(auto-fit,minmax(48px,1fr)); } .pred .o { font-family:"Kanit",sans-serif; font-size:22px; }
+  .qwrap { opacity:.35; pointer-events:none; transition:.3s; } .qwrap.on { opacity:1; pointer-events:auto; }
+  svg.pic { width:100%; max-width:420px; height:auto; display:block; margin:0 auto 12px; }
+  .nextbar { display:flex; align-items:center; gap:14px; margin-top:26px; }
+  .btn { font-family:"Kanit",sans-serif; font-size:18px; font-weight:600; padding:14px 30px; border:0; border-radius:99px; background:var(--c,var(--p1)); color:#fff; cursor:pointer; box-shadow:0 8px 20px rgba(40,40,90,.18); }
+  .btn:disabled { opacity:.3; box-shadow:none; cursor:default; }
+  .btn.ghost { background:#fff; color:var(--p1); border:2px solid var(--p1); box-shadow:none; }
+  .hint { color:var(--soft); font-size:14px; }
+
+  /* ---------- result ---------- */
+  .rhero { border-radius:24px; background:var(--gb); padding:34px 30px; display:grid; grid-template-columns:1.1fr .9fr; align-items:center; gap:10px; position:relative; overflow:hidden; }
+  .rhero .lead { font-family:"Kanit",sans-serif; font-size:20px; font-weight:500; }
+  .rhero h1 { font-size:clamp(34px,6.5vw,58px); margin:4px 0 6px; line-height:1.1; }
+  .rhero .code { font-family:"Press Start 2P",monospace; font-size:clamp(22px,4.5vw,34px); color:var(--gc); letter-spacing:.08em; }
+  .rhero .art { font-size:clamp(70px,14vw,120px); text-align:center; line-height:1.1; filter:drop-shadow(0 10px 12px rgba(0,0,0,.12)); }
+  .rhero .art small { display:block; font-size:.45em; }
+  .rhero .tagline { color:var(--soft); margin-top:8px; }
+  @media (max-width:640px){ .rhero { grid-template-columns:1fr; text-align:center; } .rhero .art { order:-1; } }
+  .quote { border-left:4px solid var(--gc); padding:4px 0 4px 18px; margin:28px 0; font-family:"Kanit",sans-serif; font-size:20px; }
+  .quote small { display:block; font-family:"Sarabun",sans-serif; color:var(--soft); font-size:15px; margin-top:6px; }
+  .tbl { border:1px solid var(--line); border-radius:22px; padding:16px; display:grid; grid-template-columns:1.5fr 1fr; gap:16px; }
+  @media (max-width:720px){ .tbl { grid-template-columns:1fr; } }
+  .row { border-radius:14px; padding:14px 16px 10px; cursor:pointer; transition:.15s; }
+  .row:hover { background:#fafbfc; } .row.on { background:var(--bg); }
+  .row .lab { position:relative; height:30px; font-family:"Kanit",sans-serif; font-size:19px; font-weight:600; }
+  .row .lab span { position:absolute; transform:translateX(-50%); white-space:nowrap; transition:left 1.2s cubic-bezier(.2,.8,.2,1); }
+  .row .lab b { color:var(--c); }
+  .row .trk { height:14px; border-radius:99px; background:var(--c); position:relative; margin:4px 0 6px; }
+  .row .dot { position:absolute; top:50%; width:22px; height:22px; border-radius:50%; background:var(--c); border:4px solid #fff; box-shadow:0 0 0 2px var(--c); transform:translate(-50%,-50%); transition:left 1.2s cubic-bezier(.2,.8,.2,1); }
+  .row .ends { display:flex; justify-content:space-between; color:var(--soft); font-size:16px; } .row .ends .w { color:var(--ink); font-weight:600; }
+  .panel { background:var(--bg); border-radius:16px; padding:22px; text-align:center; }
+  .panel .ax { font-family:"Kanit",sans-serif; color:var(--soft); }
+  .panel .big { font-family:"Kanit",sans-serif; font-size:32px; font-weight:700; } .panel .big b { color:var(--c); }
+  .panel .emo { font-size:76px; line-height:1.15; margin:8px 0; }
+  .panel p { text-align:left; margin:8px 0; } .panel .other { color:var(--soft); font-size:15px; }
+  .panel .bel { text-align:left; border-top:1px dashed #d5d9e2; margin-top:12px; padding-top:10px; }
+  .sumgrid { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; margin:22px 0; }
+  .sumgrid div { background:var(--bg); border-radius:16px; padding:16px; text-align:center; }
+  .sumgrid b { display:block; font-family:"Kanit",sans-serif; font-size:30px; color:var(--p1); }
+  .card { background:var(--bg); border-radius:18px; padding:18px; margin:16px 0; }
+  .vote { text-align:center; background:linear-gradient(135deg,#fff3e6,#ffe9f1); border:2px dashed var(--p3); border-radius:18px; padding:18px; margin:18px 0; }
+  .vote .big { font-family:"Kanit",sans-serif; font-size:23px; font-weight:700; color:#d2551a; }
+  .muted { color:var(--soft); font-size:15px; }
+  .btnrow { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top:20px; }
+
+  /* ---------- types page ---------- */
+  .tgroup { background:var(--gb); padding:40px 18px 50px; position:relative; overflow:hidden; }
+  .tgroup .wm { position:absolute; left:0; right:0; top:14px; text-align:center; font-family:"Kanit",sans-serif; font-weight:700; font-size:clamp(50px,11vw,120px); color:#fff; opacity:.85; line-height:1; pointer-events:none; }
+  .tgroup .gd { position:relative; text-align:center; color:var(--soft); margin:clamp(50px,10vw,110px) auto 20px; max-width:560px; }
+  .tcards { position:relative; max-width:1100px; margin:0 auto; display:grid; grid-template-columns:repeat(4,1fr); gap:18px; }
+  @media (max-width:800px){ .tcards { grid-template-columns:repeat(2,1fr); } }
+  .tc { text-align:center; padding:10px; border-radius:18px; transition:.2s; }
+  .tc.hl { background:#fff; box-shadow:0 10px 30px rgba(30,40,70,.12); }
+  .tc .art { font-size:72px; line-height:1.1; filter:drop-shadow(0 8px 10px rgba(0,0,0,.12)); }
+  .tc h3 { color:var(--gc); margin:8px 0 0; font-size:22px; }
+  .tc .cd { font-family:"Kanit",sans-serif; font-weight:600; font-size:14px; letter-spacing:.06em; }
+  .tc p { color:var(--soft); margin:6px 0 0; font-size:15px; }
+
+  #fx { position:fixed; inset:0; pointer-events:none; z-index:50; image-rendering:pixelated; }
+  footer { text-align:center; color:var(--soft); font-size:13px; padding:30px 18px; background:var(--bg); }
+  @media (max-width:760px){ .steps { grid-template-columns:1fr; gap:10px; } .sc { padding:14px 76px 14px 16px; } .sc .ill { font-size:40px; top:50%; transform:translateY(-50%); }
+    .sc .tg { margin-top:0; } .sc h3 { font-size:18px; margin:4px 0 2px; } .sc p { font-size:14px; } .hero { padding:30px 18px 110px; } }
+
+  /* ---------- pixel game look (result + types) ---------- */
+  .px { font-family:"Press Start 2P",monospace; }
+  .spr { image-rendering:pixelated; image-rendering:crisp-edges; display:block; }
+  .pxbox { box-shadow: 0 -5px 0 0 var(--ink), 0 5px 0 0 var(--ink), -5px 0 0 0 var(--ink), 5px 0 0 0 var(--ink); }
+  .rhero2 { background:var(--gb); margin:10px 6px 34px; padding:26px 26px 0; }
+  .unlock { text-align:center; font-size:12px; color:var(--gc); margin-bottom:18px; animation:blink 1.1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity:.25; } }
+  .rgrid { display:grid; grid-template-columns:1fr 1.1fr; gap:24px; align-items:end; }
+  @media (max-width:680px){ .rgrid { grid-template-columns:1fr; text-align:center; } }
+  .stage { text-align:center; }
+  .stage { min-height:200px; }
+  @keyframes bob2 { 50% { transform:translateY(-6px); } }
+  .grass { height:20px; margin:0 -26px; background:repeating-linear-gradient(90deg,#7cc47f 0 10px,#5fae63 10px 20px); box-shadow:inset 0 6px 0 #9bd69a; }
+  .who { padding-bottom:26px; }
+  .who .lead { font-family:"Kanit",sans-serif; font-size:18px; color:var(--soft); }
+  .who h1 { font-size:clamp(32px,5.5vw,50px); line-height:1.12; margin:4px 0 12px; }
+  .who .code { font-size:clamp(24px,4.5vw,34px); color:var(--gc); letter-spacing:.06em; text-shadow:3px 3px 0 rgba(0,0,0,.12); }
+  .who .tagline { color:var(--soft); margin:12px 0 0; }
+  .badges { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  @media (max-width:680px){ .badges { justify-content:center; } }
+  .bdg { text-align:center; font-family:"Kanit",sans-serif; font-size:13px; color:var(--soft); }
+  .bdg i { font-style:normal; display:grid; place-items:center; width:44px; height:44px; margin:0 auto 4px; background:var(--c); color:#fff; font-family:"Press Start 2P",monospace; font-size:16px;
+           box-shadow: 0 -3px 0 0 var(--ink), 0 3px 0 0 var(--ink), -3px 0 0 0 var(--ink), 3px 0 0 0 var(--ink); }
+  .tbl2 { margin:0 6px; padding:18px; display:grid; grid-template-columns:1.5fr 1fr; gap:16px; background:#fff; }
+  @media (max-width:720px){ .tbl2 { grid-template-columns:1fr; } }
+  .tbl2 .row { border-radius:0; } .tbl2 .row.on { background:var(--bg); }
+  .tbl2 .row .lab b { font-family:"Press Start 2P",monospace; font-size:14px; }
+  .tbl2 .row .trk { border-radius:0; height:16px; background:repeating-linear-gradient(90deg,var(--c) 0 14px,color-mix(in srgb,var(--c) 80%,#fff) 14px 16px); }
+  .tbl2 .row .dot { border-radius:0; width:20px; height:24px; border:0; background:#fff; box-shadow:0 0 0 4px var(--ink); }
+  .tbl2 .panel { border-radius:0; }
+  .tile { display:inline-grid; place-items:center; width:84px; height:84px; margin:14px 0 8px; background:var(--c); color:#fff; font-family:"Press Start 2P",monospace; font-size:34px;
+          box-shadow: 0 -4px 0 0 var(--ink), 0 4px 0 0 var(--ink), -4px 0 0 0 var(--ink), 4px 0 0 0 var(--ink); }
+  .panel .big { font-size:26px; } .panel .big b { font-family:"Press Start 2P",monospace; font-size:22px; }
+  .sumgrid div { border-radius:0; } .sumgrid b { font-family:"Press Start 2P",monospace; font-size:22px; margin-bottom:8px; }
+  .tc .spr { width:150px; margin:0 auto; }
+  .predbox { background:#fff; margin:10px 6px 28px; padding:18px 20px; }
+  .predbox h2 { margin:0 0 10px; font-size:22px; }
+  .predbox .pr { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; padding:10px 0; border-top:1px solid var(--line); border-left:5px solid var(--c,var(--ink)); padding-left:12px; }
+  .predbox .pn { font-family:"Kanit",sans-serif; font-size:14px; color:var(--soft); flex:0 0 100%; }
+  .predbox .pv { font-family:"Kanit",sans-serif; font-size:20px; }
+  .predbox .pv b { font-family:"Press Start 2P",monospace; font-size:18px; color:var(--c,var(--ink)); }
+  .predbox .total { --c:#262b3a; background:var(--bg); border-top:2px solid var(--ink); margin-top:4px; }
+  .predbox .pt { font-family:"Kanit",sans-serif; font-size:13px; padding:2px 10px; border-radius:99px; }
+  .pt.over { background:#ffe5d6; color:#c2410c; } .pt.ok { background:#dcf5ea; color:#0f8a68; } .pt.under { background:#e5effb; color:#2f7fd6; }
+  .rv { opacity:0; transform:translateY(10px); transition:opacity .5s, transform .5s; } .rv.show { opacity:1; transform:none; }
+  #load { padding:60px 0 50px; font-size:13px; color:var(--gc); }
+  .pbar { width:min(260px,70vw); height:18px; margin:16px auto 0; background:#fff; box-shadow:0 -3px 0 0 var(--ink),0 3px 0 0 var(--ink),-3px 0 0 0 var(--ink),3px 0 0 0 var(--ink); }
+  .pbar i { display:block; height:100%; width:0; background:repeating-linear-gradient(90deg,var(--gc) 0 12px,transparent 12px 15px); transition:width 1.6s steps(16); }
+  #sprCv { display:none; width:min(340px,82vw); margin:0 auto; }
+  
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<header class="nav">
+  <div class="in">
+    <a class="logo" href="#">🏍️ The <span>Passenger</span> Test</a>
+    <nav class="links">
+      <a href="#" id="lnTest">แบบทดสอบ</a>
+      <div class="dd" id="dd"><button id="lnTypes">ไทป์ทั้งหมด ▾</button><div class="mega" id="mega"></div></div>
+    </nav>
+    <a class="cta" href="#" id="cta">เริ่มทำ</a>
+  </div>
+  <div class="bar" id="barWrap"><i id="bar"></i></div>
+</header>
+
+<!-- ================= TEST VIEW ================= -->
+<div class="view on" id="vTest">
+  <div id="landing">
+    <section class="hero">
+      <div class="mark">🧠🏍️</div>
+      <h1>คุณเรียนแบบไหน<br>จริงๆ?</h1>
+      <p>ไม่ใช่แบบที่คุณคิดว่าถนัด แต่แบบที่สมองคุณทำได้จริง</p>
+    </section>
+    <div class="steps">
+      <div class="sc" style="--c:var(--p1)"><div class="ill">🗳️</div><span class="tg">STEP 1</span><h3>บอกว่าคุณคิดอย่างไร</h3><p>ตอบตามจริงว่าคุณคิดว่าตัวเองเรียนแบบไหน</p></div>
+      <div class="sc" style="--c:var(--p2)"><div class="ill">📖</div><span class="tg">STEP 2</span><h3>เรียนแล้วลองทำจริง</h3><p id="stepTxt">บทเรียนสั้นๆ โจทย์ 20 ข้อ ใน 4 พาร์ท</p></div>
+      <div class="sc" style="--c:var(--p4)"><div class="ill">🎆</div><span class="tg">STEP 3</span><h3>รับไทป์ของคุณ</h3><p>1 ใน 16 ไทป์ ที่วัดจากสิ่งที่คุณทำได้ ไม่ใช่จากความรู้สึก</p></div>
+    </div>
+    <div class="letters">
+      <div style="--c:var(--p1)"><b>G / L</b>เดาก่อน · อ่านก่อน</div>
+      <div style="--c:var(--p2)"><b>S / E</b>ทีละขั้น · ตัวอย่าง</div>
+      <div style="--c:var(--p3)"><b>C / O</b>รู้ตัว · มั่นใจเกิน</div>
+      <div style="--c:var(--p4)"><b>M / A</b>จำ · ประยุกต์</div>
+    </div>
+    <p class="hint" style="text-align:center;margin:20px 0 0"><span id="timeTxt">ราว 8 นาที</span> · ไม่ถามชื่อ · ห้ามใช้เครื่องคิดเลขหรือ AI<br><a id="modeLink" style="text-decoration:underline"></a></p>
+  </div>
+  <main id="flow"></main>
+  <main id="result" style="display:none"></main>
+</div>
+
+<!-- ================= TYPES VIEW ================= -->
+<div class="view" id="vTypes"></div>
+
+<footer>The Passenger Test · ทีม JubJai · Visionaries Pitching @ Bangkok 2026<br>ไม่เก็บชื่อหรือข้อมูลที่ระบุตัวคุณ</footer>
+
+<script>
+/* ---------- ตั้งค่าก่อนใช้งานจริง ---------- */
+const BOOTH = "";                        // เช่น "บูธ 12"
+const VOTE_HOW = "";                     // วิธีโหวตตามที่ผู้จัดแจ้ง
+const FORM = { action: "https://docs.google.com/forms/d/e/1FAIpQLSdHlfKIfkoM7liK8RnS16tdQ65Lf5dk_-JjTjVCPSdvRwE0fA/formResponse", entry: "entry.645722559" };  // Google Form: .../formResponse และ entry.123456
+/* ------------------------------------------ */
+
+const coins = (rate) => `<svg class="pic" viewBox="0 0 340 180"><g font-family="Kanit,sans-serif"><rect width="340" height="180" rx="16" fill="#f4f5f8"/>
+  <g fill="#ffc94d" stroke="#d99a12" stroke-width="2"><ellipse cx="70" cy="140" rx="34" ry="9"/><ellipse cx="70" cy="130" rx="34" ry="9"/><ellipse cx="70" cy="120" rx="34" ry="9"/>
+  <ellipse cx="270" cy="140" rx="34" ry="9"/><ellipse cx="270" cy="130" rx="34" ry="9"/><ellipse cx="270" cy="120" rx="34" ry="9"/><ellipse cx="270" cy="110" rx="34" ry="9"/><ellipse cx="270" cy="100" rx="34" ry="9"/><ellipse cx="270" cy="90" rx="34" ry="9"/></g>
+  <text x="70" y="172" text-anchor="middle" font-size="15" fill="#262b3a">เงินต้น</text><text x="270" y="172" text-anchor="middle" font-size="15" fill="#262b3a">2 เท่า</text>
+  <path d="M112 108 Q170 50 226 88" fill="none" stroke="#5b5bd6" stroke-width="4"/><path d="M218 78 L232 92 L214 96 z" fill="#5b5bd6"/>
+  <rect x="116" y="12" width="108" height="34" rx="17" fill="#5b5bd6"/><text x="170" y="35" text-anchor="middle" font-size="17" fill="#fff">${rate}% ต่อปี</text>
+  <text x="170" y="74" text-anchor="middle" font-size="28" fill="#5b5bd6" font-weight="700">? ปี</text></g></svg>`;
+const bars = (rate) => `<svg class="pic" viewBox="0 0 340 190"><g font-family="Kanit,sans-serif"><rect width="340" height="190" rx="16" fill="#f4f5f8"/>
+  <line x1="40" y1="150" x2="300" y2="150" stroke="#c9cfdb" stroke-width="2"/>
+  <rect x="70" y="105" width="60" height="45" rx="6" fill="#a9a9f0"/><rect x="210" y="60" width="60" height="90" rx="6" fill="#5b5bd6"/>
+  <text x="100" y="98" text-anchor="middle" font-size="15" fill="#262b3a">100 บาท</text><text x="240" y="53" text-anchor="middle" font-size="15" fill="#262b3a">200 บาท</text>
+  <text x="100" y="172" text-anchor="middle" font-size="14" fill="#626a7c">วันนี้</text><text x="240" y="172" text-anchor="middle" font-size="18" fill="#5b5bd6" font-weight="700">? ปี</text>
+  <rect x="122" y="14" width="96" height="30" rx="15" fill="#13a37f"/><text x="170" y="35" text-anchor="middle" font-size="16" fill="#fff">${rate}% ต่อปี</text></g></svg>`;
+
+const PARTS = [
+ /* BETA: แกน G/L (pretesting effect) หัวข้อ 1 อ่านก่อน (กฎ 72) · หัวข้อ 2 เดาก่อน (กฎ 114) */
+ { id:'GL', lean:true, c:'#5b5bd6', L:['G','เดาก่อน','🎲'], R:['L','อ่านก่อน','📖'], title:'เดาก่อน หรือ อ่านก่อน', desc:'ลองเดาก่อนเรียน หรืออ่านบทเรียนก่อน แบบไหนทำให้คุณทำโจทย์ได้ดีกว่า',
+   beliefs:[['ถ้าได้ลองตอบก่อน แม้จะผิด ฉันจะจำคำตอบที่ถูกได้ดีขึ้น','L'],['ฉันอยากอ่านให้เข้าใจก่อน แล้วค่อยลงมือทำโจทย์','R'],
+            ['ฉันชอบลองเดาเองก่อน แล้วค่อยดูเฉลย','L'],['ถ้ายังไม่ได้เรียน ฉันไม่อยากเดา เพราะกลัวจำคำตอบผิดๆ ไป','R'],['การเดาผิดก่อนเรียน ทำให้ฉันอยากรู้คำตอบมากขึ้น','L']],
+   lessons:[{tag:'หัวข้อที่ 1 · อ่านก่อน', h:'กฎ 72: เงินจะโตเป็น 2 เท่าเมื่อไร?', body:`
+     <div class="st"><i>1</i><div><b>ดอกเบี้ยทบต้น</b> คือดอกเบี้ยปีนี้ถูกรวมเข้ากับเงินต้น ปีหน้าเลยได้ดอกจากก้อนที่ใหญ่ขึ้น</div></div>
+     <div class="st"><i>2</i><div>ทางลัด <b>กฎ 72</b>: เอา <b>72 ÷ ดอกเบี้ยต่อปี</b> ใช้เลข % ได้เลย ไม่ต้องแปลงเป็นทศนิยม</div></div>
+     <div class="st"><i>3</i><div>ผลที่ได้คือ <b>จำนวนปีโดยประมาณ</b> ที่เงินจะกลายเป็น 2 เท่า</div></div>
+     <div class="note">ตัวอย่าง: 3% ต่อปี → 72 ÷ 3 = 24 → 2 เท่าในราว <b>24 ปี</b><br>6% ต่อปี → 72 ÷ 6 = 12 → 2 เท่าในราว <b>12 ปี</b></div>`}],
+   guess:[{h:'ดอกเบี้ยทบต้น 6% ต่อปี ราวกี่ปีเงินจะเป็น <b>3 เท่า</b>?', o:['12 ปี','19 ปี','24 ปี','36 ปี'], a:1},
+          {h:'ดอกเบี้ยทบต้น 12% ต่อปี ราวกี่ปีเงินจะเป็น <b>3 เท่า</b>?', o:['6 ปี','12 ปี','9.5 ปี','18 ปี'], a:2},
+          {h:'ดอกเบี้ยทบต้น 24% ต่อปี ราวกี่ปีเงินจะเป็น <b>3 เท่า</b>?', o:['3 ปี','5 ปี','8 ปี','12 ปี'], a:1}],
+   lessonB:{tag:'หัวข้อที่ 2 · บทเรียนพร้อมเฉลย', h:'กฎ 114: เงินจะโตเป็น 3 เท่าเมื่อไร?', body:`
+     <div class="st"><i>1</i><div>อยากรู้ว่าเงินจะเป็น <b>3 เท่า</b> เมื่อไร ใช้ <b>กฎ 114</b>: เอา <b>114 ÷ ดอกเบี้ยต่อปี</b> ใช้เลข % ได้เลย</div></div>
+     <div class="st"><i>2</i><div>ผลที่ได้คือ <b>จำนวนปีโดยประมาณ</b> ที่เงินจะกลายเป็น 3 เท่า</div></div>
+     <div class="note" id="gfb"></div>`},
+   pred:true,
+   qs:[{s:'R', h:'ฝากเงินได้ดอกเบี้ยทบต้น 8% ต่อปี ราวกี่ปีเงินจะเป็น 2 เท่า?', o:['9 ปี','8 ปี','12 ปี','16 ปี'], a:0},
+       {s:'L', h:'ฝากเงินได้ดอกเบี้ยทบต้น 3% ต่อปี ราวกี่ปีเงินจะเป็น 3 เท่า?', o:['24 ปี','57 ปี','72 ปี','38 ปี'], a:3},
+       {s:'R', h:'ได้ดอกเบี้ยทบต้น 12% ต่อปี เงินจะเป็น 2 เท่าในราวกี่ปี?', o:['4 ปี','9 ปี','6 ปี','12 ปี'], a:2},
+       {s:'L', h:'ได้ดอกเบี้ยทบต้น 19% ต่อปี เงินจะเป็น 3 เท่าในราวกี่ปี?', o:['6 ปี','4 ปี','9 ปี','19 ปี'], a:0},
+       {s:'R', h:'ดอกเบี้ยทบต้น 4% ต่อปี ราวกี่ปีเงินจะเป็น 2 เท่า?', o:['12 ปี','24 ปี','36 ปี','18 ปี'], a:3},
+       {s:'L', h:'ดอกเบี้ยทบต้น 2% ต่อปี ราวกี่ปีเงินจะเป็น 3 เท่า?', o:['36 ปี','57 ปี','72 ปี','114 ปี'], a:1}],
+   mean:{L:'วันนี้หัวข้อที่คุณลองเดาก่อนแล้วค่อยอ่าน คุณทำได้ดีกว่า การเดาก่อน แม้จะผิด ช่วยให้สมองพร้อมรับคำตอบ', R:'วันนี้หัวข้อที่คุณอ่านบทเรียนก่อน คุณทำได้ดีกว่า การมีกฎอยู่ในหัวก่อนช่วยให้คุณทำโจทย์ได้แม่น'} },
+
+ { id:'SE', c:'#13a37f', L:['S','ทีละขั้น','🪜'], R:['E','ตัวอย่าง','🔍'], title:'ทีละขั้น หรือ แกะจากตัวอย่าง', desc:'มีคนอธิบายให้ หรือหากฎเองจากตัวอย่าง แบบไหนได้ผลกว่า',
+   beliefs:[['ฉันเข้าใจดีที่สุด เมื่อมีคนอธิบายให้ทีละขั้น','L'],['ฉันชอบดูตัวอย่างที่ทำเสร็จแล้ว แล้วหากฎเอง','R'],
+            ['ถ้าข้ามไปแม้แต่ขั้นเดียว ฉันจะงงทันที','L'],['ฉันชอบลองทำเลย แล้วค่อยเข้าใจทีหลัง','R'],['ฉันมักข้ามคำอธิบาย แล้วไปดูตัวอย่างเลย','R']],
+   lessons:[{tag:'บทเรียน ก · อธิบายทีละขั้น', h:'เงินจะเป็น 4 เท่า หรือ 8 เท่า เมื่อไร?', body:`
+     <div class="st"><i>1</i><div>หาเวลาที่เงินเป็น 2 เท่าก่อน ด้วยกฎ 72 (72 ÷ ดอกเบี้ย)</div></div>
+     <div class="st"><i>2</i><div><b>4 เท่า</b> คือ 2 เท่าสองรอบ → ใช้เวลา <b>× 2</b></div></div>
+     <div class="st"><i>3</i><div><b>8 เท่า</b> คือ 2 เท่าสามรอบ → ใช้เวลา <b>× 3</b></div></div>
+     <div class="note">ตัวอย่าง: 6% ต่อปี → 2 เท่าใน 12 ปี → 4 เท่าในราว <b>24 ปี</b></div>`},
+     {tag:'บทเรียน ข · ดูตัวอย่าง ไม่มีคำอธิบาย', h:'อยากให้เงินเป็น 2 เท่าภายในเวลาที่กำหนด ต้องได้ดอกเบี้ยเท่าไร?', body:`
+     <p class="hint" style="margin:0 0 8px">ลองหาเองว่าทุกตัวอย่างใช้กฎอะไร</p>
+     <div class="ex"><div>อยากได้ 2 เท่าใน <b>36 ปี</b></div><div class="r">≈ 2% ต่อปี</div><div>อยากได้ 2 เท่าใน <b>24 ปี</b></div><div class="r">≈ 3% ต่อปี</div>
+     <div>อยากได้ 2 เท่าใน <b>18 ปี</b></div><div class="r">≈ 4% ต่อปี</div><div>อยากได้ 2 เท่าใน <b>3 ปี</b></div><div class="r">≈ 24% ต่อปี</div></div>`}],
+   pred:true,
+   qs:[{s:'L', h:'ดอกเบี้ยทบต้น 9% ต่อปี ราวกี่ปีเงินจะเป็น 4 เท่า?', o:['8 ปี','16 ปี','24 ปี','32 ปี'], a:1},
+       {s:'R', h:'อยากให้เงินเป็น 2 เท่าภายใน 4 ปี ต้องได้ดอกเบี้ยทบต้นราวกี่ % ต่อปี?', o:['4%','12%','18%','25%'], a:2},
+       {s:'L', h:'ดอกเบี้ยทบต้น 12% ต่อปี ราวกี่ปีเงินจะเป็น 8 เท่า?', o:['12 ปี','18 ปี','24 ปี','36 ปี'], a:1},
+       {s:'R', h:'อยากให้เงินเป็น 2 เท่าภายใน 6 ปี ต้องได้ดอกเบี้ยทบต้นราวกี่ % ต่อปี?', o:['6%','8%','12%','72%'], a:2},
+       {s:'L', h:'ดอกเบี้ยทบต้น 8% ต่อปี ราวกี่ปีเงินจะเป็น 4 เท่า?', o:['9 ปี','16 ปี','18 ปี','27 ปี'], a:2}],
+   mean:{L:'วันนี้คุณทำได้ดีกว่าในเรื่องที่มีคนอธิบายให้ทีละขั้น', R:'วันนี้คุณทำได้ดีกว่าในเรื่องที่ต้องแกะกฎเองจากตัวอย่าง'} },
+
+ { id:'CO', c:'#f08a24', L:['C','รู้ตัว','🎯'], R:['O','มั่นใจเกิน','🛵'], title:'รู้ตัว หรือ มั่นใจเกิน', desc:'ความรู้สึกว่าเข้าใจ ตรงกับสิ่งที่ทำได้แค่ไหน',
+   beliefs:[['ปกติฉันรู้ตัวดีว่าเข้าใจเรื่องนั้นจริงหรือยัง','L'],['บ่อยครั้งที่ฉันคิดว่าเข้าใจแล้ว แต่พอลงมือทำจริงกลับทำไม่ได้','R'],
+            ['ก่อนสอบ ฉันพอเดาได้ว่าจะได้คะแนนประมาณเท่าไร','L'],['พอ AI อธิบายจบ ฉันมักรู้สึกว่าเข้าใจหมดแล้ว','R'],['ถ้าฉันบอกว่าเข้าใจแล้ว ส่วนใหญ่ฉันก็ทำได้จริง','L']],
+   lessons:[], pred:false, conf:true,
+   qs:[{h:'กฎ 72 ใช้หาอะไร?', o:['ดอกเบี้ยรวมทั้งหมด','จำนวนปีที่เงินเป็น 2 เท่า','เงินที่ได้ต่อเดือน','ภาษีที่ต้องจ่าย'], a:1},
+       {h:'ดอกเบี้ยทบต้น 18% ต่อปี ราวกี่ปีเงินจะเป็น 2 เท่า?', o:['3 ปี','4 ปี','6 ปี','8 ปี'], a:1},
+       {h:'ดอกเบี้ยทบต้น 3% ต่อปี ราวกี่ปีเงินจะเป็น 4 เท่า?', o:['24 ปี','36 ปี','48 ปี','72 ปี'], a:2},
+       {h:'อยากให้เงินเป็น 2 เท่าภายใน 9 ปี ต้องได้ราวกี่ % ต่อปี?', o:['6%','8%','9%','12%'], a:1},
+       {h:'ดอกเบี้ยทบต้น 6% ต่อปี ราวกี่ปีเงินจะเป็น 8 เท่า?', o:['18 ปี','24 ปี','36 ปี','48 ปี'], a:2}],
+   mean:{L:'สิ่งที่คุณรู้สึกว่าเข้าใจ ใกล้เคียงกับสิ่งที่ทำได้จริง คุณรู้ตัวดี', R:'คุณรู้สึกว่าเข้าใจมากกว่าที่ทำได้จริง เหมือนนั่งซ้อนท้ายแล้วคิดว่าจำทางได้'} },
+
+ { id:'MA', c:'#d6457a', L:['M','จำ','🧠'], R:['A','ประยุกต์','🛠️'], title:'จำ หรือ ประยุกต์', desc:'จำกฎได้แม่น หรือเอาไปใช้กับเรื่องใหม่ได้ดีกว่า',
+   beliefs:[['ฉันจำสูตรหรือกฎได้แม่น','L'],['ฉันชอบเอาสิ่งที่เรียนไปใช้กับเรื่องใหม่ๆ ในชีวิต','R'],
+            ['ฉันท่องจำเก่งกว่าคิดหาทางใหม่','L'],['ฉันมักนึกออกว่าเรื่องที่เรียนเอาไปใช้ทำอะไรได้','R'],['ฉันชอบโจทย์ที่ต้องคิดต่อ มากกว่าโจทย์ที่ถามตรงๆ','R']],
+   lessons:[], pred:true,
+   qs:[{s:'L', h:'ในกฎที่เรียนมา เอาเลขอะไรไปหารด้วยดอกเบี้ย?', o:['36','50','72','100'], a:2},
+       {s:'R', h:'เงินเฟ้อ 4% ต่อปี ข้าวจานละ 50 บาท ราวกี่ปีจะกลายเป็นจานละ 100 บาท?', o:['4 ปี','12 ปี','18 ปี','25 ปี'], a:2},
+       {s:'L', h:'กฎนี้ใช้กับดอกเบี้ยแบบไหน?', o:['ดอกเบี้ยทบต้น','ดอกเบี้ยแบบไม่ทบ','เฉพาะดอกเบี้ยรายวัน','ใช้ได้ทุกเรื่องไม่เกี่ยวกับดอกเบี้ย'], a:0},
+       {s:'R', h:'ช่อง TikTok มีผู้ติดตามเพิ่ม 24% ทุกเดือน ตอนนี้มี 1,000 คน ราวกี่เดือนจะถึง 2,000 คน?', o:['2 เดือน','3 เดือน','6 เดือน','24 เดือน'], a:1},
+       {s:'R', h:'ค่าเทอมขึ้นปีละ 6% ตอนนี้เทอมละ 40,000 บาท ราวกี่ปีจะกลายเป็น 80,000 บาท?', o:['6 ปี','12 ปี','18 ปี','40 ปี'], a:1}],
+   mean:{L:'คุณจำตัวกฎได้แม่นกว่าการเอาไปใช้กับเรื่องใหม่', R:'คุณเอากฎไปใช้กับเรื่องใหม่ได้ดีกว่าการจำตัวกฎ'} }
+];
+
+/* โหมดสั้นสำหรับบูธ (ค่าเริ่มต้น) · ฉบับเต็ม 21 ข้อ: ใส่ ?full ท้ายลิงก์ */
+const FULL = new URLSearchParams(location.search).has('full');
+const QUICK_Q = { GL:[0,1,2,3], SE:[0,1,4], CO:[1,2,4], MA:[1,2,4] };
+if (!FULL) PARTS.forEach(P=>{ P.beliefs=P.beliefs.slice(0,3); P.qs=QUICK_Q[P.id].map(i=>P.qs[i]); if(P.guess) P.guess=P.guess.slice(0,2); });
+const TEST = new URLSearchParams(location.search).has('test');
+const NQ = PARTS.reduce((a,P)=>a+P.qs.length,0);
+const GROUPS = [
+  {k:'GS', emo:'🎲', name:'นักเดาทาง', gc:'#5b5bd6', gb:'#ecebfb', desc:'ลองเดาก่อนแล้วค่อยอ่าน ได้ผลกว่า (G) และไปได้ดีเมื่อมีคนพาทีละขั้น (S)'},
+  {k:'GE', emo:'🔭', name:'นักสำรวจ', gc:'#13a37f', gb:'#e2f4ee', desc:'ลองเดาก่อนแล้วค่อยอ่าน ได้ผลกว่า (G) และชอบแกะกฎเองจากตัวอย่าง (E)'},
+  {k:'LS', emo:'📘', name:'นักอ่านคู่มือ', gc:'#2f7fd6', gb:'#e5effb', desc:'อ่านบทเรียนก่อนแล้วค่อยทำ ได้ผลกว่า (L) และไปได้ดีเมื่อมีคนพาทีละขั้น (S)'},
+  {k:'LE', emo:'🧩', name:'นักถอดรหัส', gc:'#c98a0c', gb:'#fbf2df', desc:'อ่านบทเรียนก่อนแล้วค่อยทำ ได้ผลกว่า (L) และชอบแกะกฎเองจากตัวอย่าง (E)'}
+];
+const MINDS = [
+  {k:'CM', emo:'🧭', name:'สายชัวร์', desc:'รู้ตัวว่าเข้าใจแค่ไหน และจำกฎได้แม่น'},
+  {k:'CA', emo:'🏍️', name:'สายลุย', desc:'รู้ตัวว่าเข้าใจแค่ไหน และเอาไปใช้กับเรื่องใหม่ได้'},
+  {k:'OM', emo:'🛵', name:'ผู้โดยสารความจำดี', desc:'จำกฎได้ แต่มักรู้สึกว่าเข้าใจมากกว่าที่ทำได้'},
+  {k:'OA', emo:'💭', name:'ผู้โดยสารใจกล้า', desc:'กล้าเอาไปใช้ แต่มักรู้สึกว่าเข้าใจมากกว่าที่ทำได้'}
+];
+/* ---------- pixel characters ---------- */
+const PAL={k:'#262b3a',s:'#f2c49b',h:'#4a3426',e:'#262b3a',r:'#c0544b',p:'#3a3f5c',w:'#ffffff',y:'#f6e7a8',G:'#7cc47f',R:'#e0574f',m:'#e0574f',v:'#9fd3ff',b:'#f19cb8',B:'#d6457a',g:'#b8c0cc'};
+const BODY=["...kkkkkk...","..khhhhhhk..",".khhhhhhhhk.",".khsssssshk.",".ksesssessk.",".kssssssssk.",".ksssrrsssk.","..kssssssk..",
+  "..kkccccckk.",".kccccccccck","kccdccccdcck","kscdccccdcsk","kskccccccksk","..kcccccck..","..kppppppk..","..kpppkpppk.","..kppk.kppk.",".kkkk...kkkk"];
+const ITEM={
+  GS:["kkkkkkk.","kyyyGyk.","kyGyyyk.","kyyyRGk.","kGyyyyk.","kkkkkkk."],
+  GE:["......kk","....kkck","..kkcck.","kkcck...","kcck....",".kk.k...","...k.k..","..k...k."],
+  LS:["kkkkkkk.","kcccccck","kcwwwwck","kcwwwwck","kcccccck","kcccccck","kwwwwwwk","kkkkkkkk"],
+  LE:["..kk....",".kcck...","kkcckkk.","kcccccck","kcccccck",".kcccck.",".kcccck.","..kkkk.."]};
+const PROP={M:["..kkkk..",".kbbbbk.","kbBbbBbk","kbbBBbbk","kbBbbBbk",".kbbbbk.","..kkkk.."],
+            A:[".k...k..",".kgkgk..",".kgggk..","..kgk...","..kgk...","..kgk...","..kgk...","..kkk..."]};
+function shade(hex,f){ const n=parseInt(hex.slice(1),16); const c=[n>>16,n>>8&255,n&255].map(v=>Math.round(v*f)); return '#'+((1<<24)+(c[0]<<16)+(c[1]<<8)+c[2]).toString(16).slice(1); }
+const HAIR={GS:'#4a3426', GE:'#1f1b2e', LS:'#b5562b', LE:'#e0b43a'};
+const POSES={ CM:[{},{blink:1},{},{lift:1}], CA:[{walk:1},{walk:2}], OM:[{},{cheer:1}], OA:[{},{cheer:1,jump:2}] };
+const POSE_NAME={CM:'ยืนชัวร์ กะพริบตา', CA:'เดินลุย', OM:'ชูมือเชียร์', OA:'กระโดดชูมือ'};
+function frameRows(code,f){
+  const g=code.slice(0,2), C=code[2]==='C', b=BODY.slice();
+  if (C){ b[0]="...kkkkkk..."; b[1]="..kmmmmmmk.."; b[2]=".kmmmmmmmmk."; b[3]=".kmvvvvvvmk."; if(f.blink){ b[4]=".kssssssssk."; b[5]=".kseesseesk."; } }
+  else {
+    if (g==='LS'){ b[0]="..kkkkkkkk.."; b[1]=".khhhhhhhhk."; }
+    if (g==='LE'){ b[0]="..k.k.k.k..."; b[1]="..khkhkhkhk."; }
+    b[4]= f.cheer ? ".kswkswkssk." : ".kskkskkssk.";
+    if (g==='GE'){ b[2]=b[2].slice(0,11)+'h'; b[3]=b[3].slice(0,11)+'h'; b[4]=b[4].slice(0,11)+'h'; }
+  }
+  if (f.cheer){ b[7]="s.kssssssk.s"; b[8]="ck.kccccck.c"; b[9]="ckkccccccckc"; b[10]=".kccdccdcck."; b[11]=".kcdccccdck."; b[12]=".kcccccccck."; }
+  if (f.walk===1){ b[16]="..kppk..kpk."; b[17]=".kkkk....kkk"; }
+  if (f.walk===2){ b[16]="...kpk.kppk."; b[17]="..kkk...kkkk"; }
+  return b;
+}
+const SPR={}, SPX={}, SPF={};
+function sprite(code, gc){
+  const key=code+(gc||''); if (SPR[key]) return SPR[key];
+  const gr=GROUPS.find(x=>x.k===code.slice(0,2)), col=gc||gr.gc, pal={...PAL, c:col, d:shade(col,.72), h:HAIR[gr.k]};
+  SPF[key]=POSES[code.slice(2)].map((f,fi)=>{
+    const cv=document.createElement('canvas'); cv.width=30; cv.height=20; const x=cv.getContext('2d'); const pix=[];
+    const draw=(rows,ox,oy)=>rows.forEach((row,yy)=>[...row].forEach((ch,xx)=>{ if(ch!=='.'&&pal[ch]){ x.fillStyle=pal[ch]; x.fillRect(ox+xx,oy+yy,1,1); pix.push([ox+xx,oy+yy,pal[ch]]);} }));
+    const j=2-(f.jump||0);
+    draw(PROP[code[3]],0,(f.cheer?5:9)+j); draw(frameRows(code,f),9,j); draw(ITEM[gr.k],22,(f.cheer?4:f.lift?7:8)+j);
+    if (fi===0) SPX[key]=pix;
+    return {url:cv.toDataURL(), pix};
+  });
+  return SPR[key]=SPF[key][0].url;
+}
+let TICK=0;
+setInterval(()=>{ TICK++; document.querySelectorAll('img.spr[data-code]').forEach(im=>{ const fr=SPF[im.dataset.code]; if(fr) im.src=fr[TICK%fr.length].url; }); }, 380);
+const typeOf = code => { const g=GROUPS.find(x=>x.k===code.slice(0,2)), m=MINDS.find(x=>x.k===code.slice(2)); return {g,m,name:g.name+' '+m.name}; };
+
+/* ---------- header: mega menu + views ---------- */
+const dd=document.getElementById('dd'), mega=document.getElementById('mega');
+mega.innerHTML = GROUPS.map(g=>`<div class="g" style="--gc:${g.gc};--gb:${g.gb}"><h4>${g.emo} ${g.name}</h4><p>${g.desc}</p>
+  <div class="chips">${MINDS.map(m=>`<div class="chip" data-type="${g.k+m.k}"><img class="spr" data-code="${g.k+m.k}" src="${sprite(g.k+m.k)}" alt="">${m.name}<small>${g.k+m.k}</small></div>`).join('')}</div></div>`).join('');
+let ddOpen=false;
+const canHover = matchMedia('(hover:hover)').matches;
+dd.addEventListener('mouseenter',()=>{ if(canHover){ dd.classList.add('open'); ddOpen=true; } });
+dd.addEventListener('mouseleave',()=>{ if(canHover){ dd.classList.remove('open'); ddOpen=false; } });
+document.getElementById('lnTypes').addEventListener('click',e=>{ e.stopPropagation();
+  if (ddOpen){ dd.classList.remove('open'); ddOpen=false; location.hash='types'; } else { dd.classList.add('open'); ddOpen=true; } });
+mega.addEventListener('click',e=>{ const c=e.target.closest('[data-type]'); if(!c) return; e.stopPropagation(); dd.classList.remove('open'); ddOpen=false; location.hash='types-'+c.dataset.type; });
+document.addEventListener('click',()=>{ if(!canHover && ddOpen){ dd.classList.remove('open'); ddOpen=false; } });
+['lnTest','cta'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{ e.preventDefault(); history.pushState('',document.title,location.pathname+location.search); route(); startTest(); }));
+
+document.getElementById('vTypes').innerHTML = GROUPS.map(g=>`<section class="tgroup" style="--gc:${g.gc};--gb:${g.gb}"><div class="wm">${g.name}</div>
+  <p class="gd">${g.desc}</p><div class="tcards">${MINDS.map(m=>`<div class="tc" id="t-${g.k+m.k}"><img class="spr" data-code="${g.k+m.k}" src="${sprite(g.k+m.k)}" alt=""><h3>${g.name}<br>${m.name}</h3>
+  <div class="cd">${g.k+m.k}</div><p>${m.desc}</p></div>`).join('')}</div></section>`).join('')
+  + `<div style="text-align:center;padding:36px 18px"><button class="btn" style="--c:var(--p1)" onclick="location.hash='';startTest()">เริ่มทำแบบทดสอบ →</button></div>`;
+
+function route(){
+  const h=location.hash.slice(1), types=h.startsWith('types');
+  document.getElementById('vTest').classList.toggle('on',!types);
+  document.getElementById('vTypes').classList.toggle('on',types);
+  document.getElementById('lnTest').classList.toggle('act',!types);
+  document.getElementById('lnTypes').classList.toggle('act',types);
+  document.getElementById('barWrap').style.display = types?'none':'block';
+  document.querySelectorAll('.tc.hl').forEach(x=>x.classList.remove('hl'));
+  if (types){ const t=h.split('-')[1]; if(t){ const el=document.getElementById('t-'+t); el.classList.add('hl'); setTimeout(()=>el.scrollIntoView({block:'center'}),30); } else window.scrollTo(0,0); }
+}
+addEventListener('hashchange',route);
+
+document.getElementById('stepTxt').textContent='บทเรียนสั้นๆ โจทย์ '+NQ+' ข้อ ใน 4 พาร์ท';
+document.getElementById('timeTxt').textContent= FULL?'ราว 8 นาที':'ราว 3-4 นาที';
+const ml=document.getElementById('modeLink'); ml.textContent= FULL?'อยากเล่นแบบสั้น 3-4 นาที':'อยากเล่นฉบับเต็ม 21 ข้อ'; ml.href= FULL?location.pathname:location.pathname+'?full';
+/* ---------- build the test ---------- */
+const ST = { belief:{}, ans:{}, conf:{}, pred:{}, t:{}, read:{}, guess:{} };
+const flow=document.getElementById('flow');
+const STEPS=[];
+function lik(pi,si){
+  const sizes=[46,40,34,28,34,40,46], cols=['var(--ag)','var(--ag)','var(--ag)','#aab','var(--dg)','var(--dg)','var(--dg)'];
+  return `<div class="lik"><span class="lb a">เห็นด้วย</span>${sizes.map((s,k)=>`<button data-b="${pi}-${si}" data-v="${3-k}" style="width:${s}px;height:${s}px;color:${cols[k]};border-color:${cols[k]}" aria-label="${3-k}"></button>`).join('')}<span class="lb d">ไม่เห็นด้วย</span></div>
+    <div class="likl"><span class="a">เห็นด้วย</span><span class="d">ไม่เห็นด้วย</span></div>`;
+}
+const head=(P,pi,sub)=>`<div class="ph"><div class="lt">${P.L[0]} / ${P.R[0]}</div><div><h2>พาร์ท ${pi+1} · ${P.title}</h2><p>${P.desc}</p></div></div><p class="sub">${sub}</p>`;
+PARTS.forEach((P,pi)=>{
+  const last = pi===3;
+  STEPS.push({pi, kind:'belief', html:`${head(P,pi,'ตอนที่ 1: คุณคิดว่าตัวเองเป็นแบบไหน')}${P.beliefs.map((b,si)=>`<div class="stmt"><h3>${b[0]}</h3>${lik(pi,si)}</div>`).join('')}`});
+  const blk=l=>`<div class="block"><span class="tagl">${l.tag}</span><h3>${l.h}</h3>${l.body}</div>`;
+  if (P.guess){
+    STEPS.push({pi, rk:pi+'a', kind:'lesson', html:`${head(P,pi,'ตอนที่ 2: อ่านบทเรียนหัวข้อที่ 1 (กด ถัดไป แล้วจะกลับมาดูไม่ได้)')}${P.lessons.map(blk).join('')}`});
+    STEPS.push({pi, kind:'guess', html:`${head(P,pi,'ตอนที่ 3: หัวข้อที่ 2 ยังไม่ต้องเรียน ลองเดาก่อน (ผิดได้ ไม่นับคะแนน)')}
+      ${P.guess.map((q,gi)=>`<div class="q"><div class="num">เดา ${gi+1}/${P.guess.length}</div><h3>${q.h}</h3>
+      <div class="opts">${q.o.map((o,oi)=>`<button class="o" data-g="${pi}-${gi}" data-v="${oi}">${o}</button>`).join('')}</div></div>`).join('')}`});
+    STEPS.push({pi, rk:pi+'b', kind:'lesson', gfb:true, html:`${head(P,pi,'ตอนที่ 4: อ่านบทเรียนหัวข้อที่ 2 พร้อมเฉลย (กด ถัดไป แล้วจะกลับมาดูไม่ได้)')}${blk(P.lessonB)}`});
+  } else if (P.lessons.length) STEPS.push({pi, rk:pi, kind:'lesson', html:`${head(P,pi,'ตอนที่ 2: อ่านบทเรียน (กด ถัดไป แล้วจะกลับมาดูไม่ได้)')}${P.lessons.map(blk).join('')}`});
+  STEPS.push({pi, kind:'quiz', last, html:`${head(P,pi, P.guess?'ตอนที่ 5: ทำโจทย์ทั้งสองหัวข้อ ห้ามย้อนกลับไปดูบทเรียน':P.lessons.length?'ตอนที่ 3: ลองทำจริง ห้ามย้อนกลับไปดูบทเรียน':'ตอนที่ 2: ลองทำจริง')}
+    ${P.pred?`<div class="q pred"><h3>หลังจากนี้มีโจทย์ ${P.qs.length} ข้อ คุณคิดว่าจะทำถูกกี่ข้อ?</h3><div class="opts">${[...Array(P.qs.length+1).keys()].map(n=>`<button class="o" data-p="${pi}" data-v="${n}">${n}</button>`).join('')}</div></div>`:''}
+    <div class="qwrap${P.pred?'':' on'}" id="qw${pi}">${P.qs.map((q,qi)=>`<div class="q"><div class="num">ข้อ ${qi+1}/${P.qs.length}</div>${q.pic||''}<h3>${q.h}</h3>
+      <div class="opts${q.o[0].length>14?' one':''}">${q.o.map((o,oi)=>`<button class="o" data-q="${pi}-${qi}" data-v="${oi}">${o}</button>`).join('')}</div>
+      ${P.conf?`<div class="conf"><div class="k">มั่นใจแค่ไหนว่าข้อนี้ถูก?</div><div class="opts">${['แน่ใจมาก','ค่อนข้างแน่ใจ','เดา'].map((t,ci)=>`<button class="o" data-c="${pi}-${qi}" data-v="${ci}">${t}</button>`).join('')}</div></div>`:''}</div>`).join('')}</div>`});
+});
+STEPS.forEach((s,k)=>{ const d=document.createElement('section'); d.className='stepv'; d.style.setProperty('--c',PARTS[s.pi].c); d.id='s'+k;
+  d.innerHTML = s.html + `<div class="nextbar"><button class="btn" data-next="${k}" disabled>${k===STEPS.length-1?'ดูผลของฉัน 🎆':'ถัดไป →'}</button><span class="hint" id="h${k}">ตอบให้ครบทุกข้อก่อน</span></div>`;
+  flow.appendChild(d); });
+
+let cur=-1;
+function stepDone(k){ const s=STEPS[k], P=PARTS[s.pi], pi=s.pi;
+  if (s.kind==='belief') return P.beliefs.every((b,si)=>ST.belief[pi+'-'+si]!=null);
+  if (s.kind==='lesson') return true;
+  if (s.kind==='guess') return P.guess.every((q,gi)=>ST.guess[pi+'-'+gi]!=null);
+  return (!P.pred || ST.pred[pi]!=null) && P.qs.every((q,qi)=>ST.ans[pi+'-'+qi]!=null && (!P.conf || ST.conf[pi+'-'+qi]!=null)); }
+function refresh(){ if(cur<0) return; const ok=stepDone(cur); document.querySelector(`[data-next="${cur}"]`).disabled=!ok; document.getElementById('h'+cur).textContent= ok?'':'ตอบให้ครบทุกข้อก่อน'; }
+function setProg(){ const done = cur<0?0:STEPS.slice(0,cur).length; document.getElementById('bar').style.width=(done/STEPS.length*100)+'%'; }
+function show(k, noScroll){
+  if (cur>=0) document.getElementById('s'+cur).classList.remove('on');
+  cur=k; const s=STEPS[k], sec=document.getElementById('s'+k); sec.classList.add('on');
+  if (s.kind==='lesson') ST.read[s.rk]=performance.now();
+  if (s.gfb){ const P=PARTS[s.pi]; sec.querySelector('#gfb').innerHTML = 'เฉลยข้อที่คุณเดาไว้:<br>'+P.guess.map((q,gi)=>{ const g=ST.guess[s.pi+'-'+gi], rate=q.h.match(/(\d+)%/)[1];
+      return `${rate}% ต่อปี → 114 ÷ ${rate} ≈ <b>${q.o[q.a]}</b> · คุณเดา ${q.o[g]} ${g===q.a?'✓':'✗'}`; }).join('<br>'); }
+  if (s.kind==='quiz') ST.t[s.pi]=performance.now();
+  setProg(); refresh(); if (noScroll) return;
+  const top = sec.getBoundingClientRect().top + scrollY - 70; window.scrollTo({top, behavior:'smooth'});
+}
+function startTest(){ setTimeout(()=>{ const s=document.getElementById('s'+cur); window.scrollTo({top:s.getBoundingClientRect().top+scrollY-70, behavior:'smooth'}); },30); }
+show(0, true);
+
+const DONE=new Set();
+function glide(btn){
+  const item=btn.closest('.stmt,.q'); if(!item || DONE.has(item)) return; DONE.add(item);
+  const sec=item.closest('.stepv'), list=[...sec.querySelectorAll('.stmt,.q')], i=list.indexOf(item);
+  const target=list[i+1]||sec.querySelector('.nextbar');
+  setTimeout(()=>window.scrollTo({top:target.getBoundingClientRect().top+scrollY-innerHeight*0.22, behavior:'smooth'}),220);
+}
+document.addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return; const d=b.dataset;
+  const pick=(key)=>{ document.querySelectorAll(`[data-${key}="${d[key]}"]`).forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); };
+  if (d.b){ pick('b'); ST.belief[d.b]=+d.v; refresh(); glide(b); }
+  else if (d.p!=null){ pick('p'); ST.pred[d.p]=+d.v; document.getElementById('qw'+d.p).classList.add('on'); ST.t[d.p]=performance.now(); refresh(); glide(b); }
+  else if (d.q){ const first=ST.ans[d.q]==null; pick('q'); ST.ans[d.q]=+d.v;
+    if (first){ const pi=d.q.split('-')[0]; ST.t[d.q]=(performance.now()-ST.t[pi])/1000; ST.t[pi]=performance.now(); } refresh(); if(!PARTS[+d.q.split('-')[0]].conf) glide(b); }
+  else if (d.c){ pick('c'); ST.conf[d.c]=+d.v; refresh(); glide(b); }
+  else if (d.g){ pick('g'); ST.guess[d.g]=+d.v; refresh(); glide(b); }
+  else if (d.next!=null){ const k=+d.next, s=STEPS[k];
+    if (s.kind==='lesson') ST.read[s.rk]=(performance.now()-ST.read[s.rk])/1000;
+    document.getElementById('s'+k).querySelectorAll('button').forEach(x=>x.disabled=true);
+    if (k<STEPS.length-1) show(k+1); else finish(); }
+});
+
+/* ---------- result ---------- */
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+let R, OUT;
+function finish(){
+  const ok=(pi,qi)=> ST.ans[pi+'-'+qi]===PARTS[pi].qs[qi].a ? 1 : 0;
+  OUT=[]; let correctAll=0;
+  PARTS.forEach((P,pi)=>{
+    const bel=P.beliefs.reduce((s,b,si)=>s+(b[1]==='L'?1:-1)*ST.belief[pi+'-'+si],0);
+    const belL=Math.round(50+bel/(3*P.beliefs.length)*50);
+    let L=0,Rr=0,tL=0,tR=0,score=0;
+    P.qs.forEach((q,qi)=>{ const k=ok(pi,qi); score+=k; if(q.s==='L'){L+=k;tL+=ST.t[pi+'-'+qi]||0} else if(q.s==='R'){Rr+=k;tR+=ST.t[pi+'-'+qi]||0} });
+    correctAll+=score;
+    let pctL, tie=false, d=0;
+    if (P.id==='CO'){
+      const gaps=[]; [0,1,3].forEach(p=>{ const s=PARTS[p].qs.reduce((a,q,qi)=>a+ok(p,qi),0); gaps.push((ST.pred[p]-s)/PARTS[p].qs.length); });
+      const w=[1,.6,.3]; gaps.push(P.qs.reduce((a,q,qi)=>a+(w[ST.conf[pi+'-'+qi]]-ok(pi,qi)),0)/P.qs.length);
+      pctL=Math.round(clamp(50-gaps.reduce((a,b)=>a+b,0)/gaps.length*100,3,97)); 
+    } else {
+      const nL=P.qs.filter(q=>q.s==='L').length, nR=P.qs.filter(q=>q.s==='R').length;
+      d = L/nL - Rr/nR;
+      pctL = P.lean ? Math.round(50 + d*20) : clamp(Math.round(50 + d*50),1,99);   /* lean: ไม่มี % ใช้ตำแหน่งจุด 30-70 เท่านั้น */
+    }
+    if (P.id!=='CO' && pctL===50) tie=true;
+    const qL=P.qs.filter(q=>q.s==='L').length||1, qR=P.qs.filter(q=>q.s==='R').length||1;
+    const side = P.id==='CO' ? (pctL>=50?'L':'R') : pctL>50?'L':pctL<50?'R':((tL/qL)<=(tR/qR)?'L':'R');
+    OUT.push({P,pi,belL,pctL,side,tie,score,d,cL:L,cR:Rr,nL:P.qs.filter(q=>q.s==='L').length,nR:P.qs.filter(q=>q.s==='R').length});
+  });
+  const P0=PARTS[0], guessOk=P0.guess?P0.guess.reduce((a,q,gi)=>a+(ST.guess['0-'+gi]===q.a?1:0),0):0;
+  const code=OUT.map(o=>W(o)[0]).join(''), UNKNOWN=code.includes('?'), BOTH=!UNKNOWN&&code.includes('★'), T=UNKNOWN?{g:{gc:'#626a7c',gb:'#eef0f4',name:'ยังสรุปไทป์',desc:'บางแกนยังบอกไม่ได้ เพราะคะแนนสองฝั่งเท่ากัน'},m:{name:'ไม่ได้',desc:'ลองเล่นฉบับเต็ม 21 ข้อ จะได้ข้อมูลมากขึ้น'}}:BOTH?allround(code):typeOf(code);
+  if (UNKNOWN) mystery(code);
+  const match=OUT.filter(o=>(o.side==='L'||o.side==='R') && o.belL!==50 && (o.belL>50?'L':'R')===o.side).length;
+  R={v:2, page:'beta', test:TEST||undefined, mode:FULL?'full':'quick', type:code, total:correctAll+'/'+NQ,
+     parts:OUT.map(o=>({axis:o.P.id, real:W(o)[0], tie:o.tie||undefined,
+       realPct:o.P.lean?null:(o.tie||o.side==='U'||o.side==='B'?50:o.side==='L'?o.pctL:100-o.pctL),
+       lean:o.P.lean?(o.tie?'tie':Math.abs(o.d)>0.5?'clear':'slight'):undefined,
+       sides:o.P.id==='CO'?undefined:{[o.P.L[0]]:o.cL+'/'+o.nL,[o.P.R[0]]:o.cR+'/'+o.nR},
+       guessCorrect:o.P.guess?guessOk+'/'+o.P.guess.length:undefined, believed:o.belL>50?o.P.L[0]:o.belL<50?o.P.R[0]:'-', believedPct:Math.max(o.belL,100-o.belL), match:((o.side==='L'||o.side==='R') && o.belL!==50 && (o.belL>50?'L':'R')===o.side), correct:o.score+'/'+o.P.qs.length, pred:ST.pred[o.pi]!=null?ST.pred[o.pi]+'/'+o.P.qs.length:undefined})),
+     readSec:Object.values(ST.read).map(x=>Math.round(x))};
+
+  document.getElementById('landing').style.display='none'; flow.style.display='none';
+  document.getElementById('bar').style.width='100%';
+  const res=document.getElementById('result'); res.style.display='block';
+  res.innerHTML = `
+    <div class="rhero2 pxbox" style="--gc:${T.g.gc};--gb:${T.g.gb}">
+      <div class="unlock px rv">${UNKNOWN?'MORE DATA NEEDED':'NEW CHARACTER UNLOCKED!'}</div>
+      <div class="rgrid">
+        <div class="stage"><div id="load" class="px">ANALYZING<span id="dots"></span><div class="pbar"><i id="pfill"></i></div></div>
+          <canvas id="sprCv" class="spr" width="30" height="20" aria-label="ตัวละคร ${code}"></canvas></div>
+        <div class="who rv"><div class="lead">ไทป์การเรียนของคุณวันนี้คือ</div><h1>${T.g.name}<br>${T.m.name}</h1><div class="code px">${code}</div>
+          <p class="tagline">${T.g.desc}<br>${T.m.desc}<br>${UNKNOWN?'':`<span class="hint">ท่าประจำตัว: ${POSE_NAME[(T.draw||code).slice(2)]}</span>`}</p>
+          <div class="badges">${OUT.map(o=>`<div class="bdg" style="--c:${o.P.c}"><i>${W(o)[0]}</i>${W(o)[1]}</div>`).join('')}</div></div>
+      </div>
+      <div class="grass rv"></div>
+    </div>
+    <div id="after" class="rv">
+    <p class="hint" style="text-align:center;margin:-14px 0 20px">📸 แคปหน้าจอไปอวดเพื่อนได้เลย</p>
+    ${predBox()}
+    <div class="quote" style="--gc:${T.g.gc}">"ความรู้สึกว่าเข้าใจ ไม่เท่ากับการทำได้เอง"<small>The Passenger Test วัดอย่างที่สอง</small></div>
+    <h2 style="margin:0 0 16px">ผลแต่ละแกน <span class="hint">(แตะแต่ละแถวเพื่อดูคำอธิบาย)</span></h2>
+    <div class="tbl2 pxbox"><div id="rows">${OUT.map((o,k)=>{ const P=o.P, pR=100-o.pctL, pct=(o.side==='U'||o.side==='B')?50:o.side==='L'?o.pctL:pR, win=W(o);
+      return `<div class="row${k===0?' on':''}" data-row="${k}" style="--c:${P.c}">
+        <div class="lab"><span data-x="${pR}" style="left:50%">${o.tie?`<b>สูสี</b> เอนไป${win[1]}`:P.lean?leanTxt(o):`<b>${pct}%</b> ${win[1]}`}</span></div>
+        <div class="trk"><div class="dot" data-x="${pR}" style="left:50%"></div></div>
+        <div class="ends"><span class="${o.side==='L'||o.side==='B'?'w':''}">${P.L[0]} · ${P.L[1]}</span><span class="${o.side==='R'||o.side==='B'?'w':''}">${P.R[1]} · ${P.R[0]}</span></div></div>`; }).join('')}</div>
+      <div class="panel" id="panel"></div></div>
+    <div class="sumgrid"><div><b>${correctAll}/${NQ}</b>ข้อที่ทำถูก</div><div><b>${match}/4</b>แกนที่ตรงกับที่คุณคิด</div></div>
+    <div class="card"><h3 style="margin:0 0 6px">ทำไมต้องวัด?</h3><p style="margin:0 0 8px">หลายคนเชื่อว่าตัวเอง "ถนัดภาพ" หรือ "ถนัดฟัง" แต่ความเชื่อนี้ไม่ได้บอกเสมอไปว่าเราเรียนแบบไหนได้ผลจริง ยิ่งเรียนกับ AI ทุกอย่างยิ่งรู้สึกเข้าใจง่าย <b>The Passenger Test</b> เลยวัดแทนการเดา</p>
+      <p class="muted" style="margin:0">ไทป์นี้คือผลของวันนี้ หัวข้อนี้ จากโจทย์ ${NQ} ข้อ ไม่ใช่ตัวตนถาวร ลองเรื่องอื่นอาจได้ไทป์อื่น</p></div>
+    <div class="vote"><div class="big">ชอบไหม? โหวตให้ JubJai 🧡</div><p style="margin:6px 0 0">${VOTE_HOW || (BOOTH?'โหวตได้ที่ '+BOOTH:'โหวตได้ที่บูธของเรา')}</p></div>
+    ${FORM.action&&FORM.entry?`<div class="card" style="text-align:center"><h3 style="margin:0">ช่วยงานวิจัยของเรา</h3><p class="muted">ส่งผลแบบไม่ระบุชื่อ</p><button class="btn" id="sendBtn" style="--c:var(--p2)">ส่งผลของฉัน</button><p class="muted" id="sendMsg"></p></div>`:''}
+    <div class="btnrow"><button class="btn" style="--c:${T.g.gc}" onclick="location.hash='${UNKNOWN||BOTH?'types':'types-'+code}'">ดูไทป์ทั้ง 16 แบบ</button><button class="btn ghost" onclick="location.href=location.pathname+location.search">ทำอีกครั้ง</button></div></div>`;
+  res.querySelectorAll('[data-row]').forEach(r=>r.addEventListener('click',()=>{ res.querySelectorAll('.row').forEach(x=>x.classList.remove('on')); r.classList.add('on'); panel(+r.dataset.row); }));
+  panel(0); window.scrollTo({top:0});
+  const sb=document.getElementById('sendBtn'); if(sb) sb.onclick=send;
+  reveal(code, res);
+}
+function predBox(){
+  const ok=(pi,qi)=> ST.ans[pi+'-'+qi]===PARTS[pi].qs[qi].a ? 1 : 0;
+  let tp=0, tc=0, tn=0;
+  const rows=PARTS.map((P,pi)=>{ if(!P.pred) return '';
+    const x=ST.pred[pi]||0, y=P.qs.reduce((a,q,qi)=>a+ok(pi,qi),0); tp+=x; tc+=y; tn+=P.qs.length;
+    const tag = x>y?'<span class="pt over">ทายเกิน</span>':x===y?'<span class="pt ok">ทายตรง</span>':'<span class="pt under">ทำได้มากกว่าที่ทาย</span>';
+    return `<div class="pr" style="--c:${P.c}"><span class="pn">พาร์ท ${pi+1} · ${P.title}</span><span class="pv">คุณทาย <b>${x}</b> ข้อ ทำได้ <b>${y}</b> ข้อ</span>${tag}</div>`; }).join('');
+  const tag = tp>tc?'<span class="pt over">ทายเกิน</span>':tp===tc?'<span class="pt ok">ทายตรง</span>':'<span class="pt under">ทำได้มากกว่าที่ทาย</span>';
+  return `<div class="predbox pxbox"><h2>ทายไว้ vs ทำได้จริง</h2>${rows}
+    <div class="pr total"><span class="pn">รวม</span><span class="pv">คุณทาย <b>${tp}</b> ข้อ ทำได้ <b>${tc}</b> ข้อ <span class="hint">(จาก ${tn} ข้อ)</span></span>${tag}</div></div>`;
+}
+function reveal(code, res){
+  const dots=document.getElementById('dots'); let n=0; const di=setInterval(()=>dots.textContent='.'.repeat(++n%4),250);
+  setTimeout(()=>document.getElementById('pfill').style.width='100%',30);
+  setTimeout(()=>{ clearInterval(di); document.getElementById('load').style.display='none';
+    const cv=document.getElementById('sprCv'), x=cv.getContext('2d'); cv.style.display='block';
+    const pix=SPX[code].slice().sort(()=>Math.random()-.5); let i=0; const per=Math.ceil(pix.length/45);
+    (function step(){ for(let k=0;k<per&&i<pix.length;k++,i++){ const p=pix[i]; x.fillStyle=p[2]; x.fillRect(p[0],p[1],1,1); }
+      if(i<pix.length) setTimeout(step,22);
+      else { cv.classList.add('done'); const fr=SPF[code]; let fi=0; setInterval(()=>{ fi++; const F=fr[fi%fr.length]; x.clearRect(0,0,30,20); F.pix.forEach(p=>{ x.fillStyle=p[2]; x.fillRect(p[0],p[1],1,1); }); }, 380); const rv=[...res.querySelectorAll('.rv')];
+        rv.forEach((el,k)=>setTimeout(()=>el.classList.add('show'), 150+k*350));
+        setTimeout(fireworks, 350);
+        setTimeout(()=>res.querySelectorAll('[data-x]').forEach(x=>x.style.left=clamp(+x.dataset.x, x.tagName==='SPAN'?14:3, x.tagName==='SPAN'?86:97)+'%'), 150+rv.length*350); } })();
+  }, 1800);
+}
+const leanTxt=o=> `<b>${Math.abs(o.d)>0.5?'เอนไปทาง':'เอนเล็กน้อยไปทาง'}</b> ${o.P[o.side][1]}`;
+const W=o=> o.side==='U' ? ['?','ยังบอกไม่ได้','❔'] : o.side==='B' ? ['★','ทำได้ทั้งสองแบบ','🌟'] : o.P[o.side];
+function allround(code){
+  const draw=[...code].map((ch,i)=> ch==='★' ? ['G','S','C','M'][i] : ch).join('');
+  const grpB = code[0]==='★'||code[1]==='★', g0=typeOf(draw).g, m0=typeOf(draw).m;
+  const g = grpB ? {gc:'#7a5bd6', gb:'#efeafb', emo:'🌟', name:'นักเรียนรอบด้าน', desc:'วันนี้ทำได้ดีทั้งสองแบบในแกนที่มี ★'} : g0;
+  const m = code[3]==='★' ? {name:(code[2]==='C'?'สายชัวร์':'ผู้โดยสาร')+'ครบเครื่อง', desc:'ทั้งจำกฎได้แม่น และเอาไปใช้กับเรื่องใหม่ได้'} : m0;
+  sprite(draw, grpB?g.gc:undefined); const key=draw+(grpB?g.gc:''); SPF[code]=SPF[key]; SPX[code]=SPX[key];
+  return {g, m, draw};
+}
+function mystery(code){ sprite('GSCM'); const g='#3a3f5c';
+  SPF[code]=SPF['GSCM'].map(f=>({pix:f.pix.map(p=>[p[0],p[1],g])})); SPX[code]=SPF[code][0].pix; }
+function panel(k){
+  const o=OUT[k], P=o.P, win=W(o), lose=P[o.side==='L'?'R':'L'], pct=o.side==='L'?o.pctL:100-o.pctL;
+  const bs=o.belL>50?'L':o.belL<50?'R':null;
+  const bel = bs===null ? 'ก่อนเริ่ม คุณบอกว่าไม่เอียงไปทางไหน'
+    : `ก่อนเริ่ม คุณคิดว่าเอียงไปทาง <b>${P[bs][1]}</b> (${bs==='L'?o.belL:100-o.belL}%) → ${o.side==='B'?'วันนี้คุณทำได้ทั้งสองแบบ 🌟':o.side==='U'?'วันนี้ยังวัดไม่ได้ว่าตรงไหม':bs===o.side?'✓ ตรงกับที่วัดได้':'<b>👀 ไม่ตรงกับที่วัดได้!</b>'}`;
+  const el=document.getElementById('panel'); el.style.setProperty('--c',P.c);
+  el.innerHTML = o.tie
+    ? `<div class="ax">${P.title}</div><div class="tile">${win[0]}</div><div class="big"><b>สูสี</b> → ${win[1]}</div>
+       <p>ข้อฝั่ง <b>${P.L[1]}</b> กับฝั่ง <b>${P.R[1]}</b> คุณทำได้เท่ากัน เลยตัดสินจากความเร็วในการตอบ ฝั่งที่คุณตอบเร็วกว่าคือ <b>${win[1]}</b> คุณจึงได้ <b>${win[0]}</b>: ${P.mean[o.side]}</p>
+       <p class="other">อีกฝั่งคือ <b>${lose[0]} · ${lose[1]}</b>: ${P.mean[o.side==='L'?'R':'L']}</p><div class="bel">${bel}</div>`
+    : o.side==='B'
+    ? `<div class="ax">${P.title}</div><div class="tile">★</div><div class="big">ทำได้ทั้งสองแบบ</div>
+       <p>ข้อฝั่ง <b>${P.L[1]}</b> และฝั่ง <b>${P.R[1]}</b> คุณทำถูกหมด วันนี้ทั้งสองแบบได้ผลกับคุณ</p>
+       <p class="other"><b>${P.L[0]} · ${P.L[1]}</b>: ${P.mean.L}<br><b>${P.R[0]} · ${P.R[1]}</b>: ${P.mean.R}</p><div class="bel">${bel}</div>`
+    : o.side==='U'
+    ? `<div class="ax">${P.title}</div><div class="tile">?</div><div class="big">ยังบอกไม่ได้</div>
+       <p>ข้อฝั่ง <b>${P.L[1]}</b> กับฝั่ง <b>${P.R[1]}</b> คุณทำได้เท่ากัน วันนี้จึงยังบอกไม่ได้ว่าคุณเอียงไปทางไหน ลองฉบับเต็ม 21 ข้อจะได้ข้อมูลมากขึ้น</p>
+       <p class="other"><b>${P.L[0]} · ${P.L[1]}</b>: ${P.mean.L}<br><b>${P.R[0]} · ${P.R[1]}</b>: ${P.mean.R}</p><div class="bel">${bel}</div>`
+    : P.lean
+    ? `<div class="ax">${P.title}</div><div class="tile">${win[0]}</div><div class="big">${leanTxt(o)}</div>
+       <p>หัวข้อที่ลอง <b>เดาก่อน</b> ทำถูก <b>${o.cL}/${o.nL}</b> · หัวข้อที่ <b>อ่านก่อน</b> ทำถูก <b>${o.cR}/${o.nR}</b></p>
+       <p>คุณได้ <b>${win[0]}</b>: ${P.mean[o.side]}</p>
+       <p class="other">อีกฝั่งคือ <b>${lose[0]} · ${lose[1]}</b>: ${P.mean[o.side==='L'?'R':'L']}</p>
+       <p class="muted">โจทย์แกนนี้มีไม่กี่ข้อ ผลจึงบอกได้แค่ว่าเอนไปทางไหน ไม่ใช่ข้อสรุป</p><div class="bel">${bel}</div>`
+    : `<div class="ax">${P.title}</div><div class="tile">${win[0]}</div><div class="big"><b>${pct}%</b> ${win[1]}</div>
+    <p>คุณได้ <b>${win[0]}</b>: ${P.mean[o.side]}</p>
+    <p class="other">อีกฝั่งคือ <b>${lose[0]} · ${lose[1]}</b>: ${P.mean[o.side==='L'?'R':'L']}</p><div class="bel">${bel}</div>`;
+}
+function send(){
+  const sb=document.getElementById('sendBtn'), m=document.getElementById('sendMsg'); sb.disabled=true;
+  if (TEST){ m.textContent='โหมดทดสอบ (?test) ไม่ได้ส่งจริง'; console.log('TEST payload', R); return; }
+  m.textContent='กำลังส่ง...';
+  const body=new URLSearchParams(); body.append(FORM.entry, JSON.stringify(R));
+  fetch(FORM.action,{method:'POST',mode:'no-cors',body}).then(()=>m.textContent='ส่งแล้ว ขอบคุณ 🙏').catch(()=>{sb.disabled=false;m.textContent='ส่งไม่สำเร็จ ลองอีกครั้ง';});
+}
+
+/* ---------- พลุ pixel ---------- */
+function fireworks(){
+  const cv=document.getElementById('fx'), x=cv.getContext('2d'), PX=6;
+  const W=cv.width=Math.ceil(innerWidth/PX), H=cv.height=Math.ceil(innerHeight/PX);
+  cv.style.width=innerWidth+'px'; cv.style.height=innerHeight+'px';
+  const COLS=['#5b5bd6','#13a37f','#f08a24','#d6457a','#ffd23f','#ffffff','#3fc1ff']; let ps=[], t=0;
+  const burst=()=>{ const cx=W*(.15+Math.random()*.7), cy=H*(.12+Math.random()*.4), col=COLS[Math.random()*COLS.length|0];
+    for(let k=0;k<50;k++){ const a=Math.PI*2*k/50, s=.6+Math.random()*1.4; ps.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:40+Math.random()*25,c:Math.random()<.2?'#fff':col}); } };
+  (function loop(){ t++; if (t<170 && t%20===1) burst(); x.clearRect(0,0,W,H);
+    ps.forEach(p=>{ p.x+=p.vx; p.y+=p.vy; p.vy+=.035; p.vx*=.985; p.l--; if(p.l>0&&(p.l>10||t%2)){ x.fillStyle=p.c; x.fillRect(p.x|0,p.y|0,1,1); } });
+    ps=ps.filter(p=>p.l>0); if (t<170||ps.length) requestAnimationFrame(loop); else x.clearRect(0,0,W,H); })();
+}
+
+/* หน้าผลตัวอย่าง: index.html#demo */
+if (location.hash==='#demo'){
+  PARTS.forEach((P,pi)=>{ P.beliefs.forEach((b,si)=>ST.belief[pi+'-'+si]= b[1]==='L'?2:-1); ST.pred[pi]=4; ST.read[pi]=20;
+    P.qs.forEach((q,qi)=>{ ST.ans[pi+'-'+qi]=(pi+qi)%3?q.a:(q.a+1)%4; ST.t[pi+'-'+qi]=5+qi; ST.conf[pi+'-'+qi]=0; }); });
+  history.replaceState('',document.title,location.pathname+location.search); finish();
+} else route();
+</script>
+</body>
+</html>
