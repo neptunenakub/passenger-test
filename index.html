@@ -307,7 +307,7 @@ const PARTS = [
    prefQ:'เวลาใช้ AI ช่วยเรียน คุณชอบให้ AI อธิบายก่อน หรือให้คุณลองเองก่อน?',
    lessons:[{tag:'เรื่องที่ 1 · AI อธิบายก่อน', h:EXR.title, body:`
      <p class="hint" style="margin:0 0 6px">ข้อความของ AI ติวเตอร์ในบูธนี้เขียนไว้ล่วงหน้า เพื่อให้ทุกคนได้บทเรียนเหมือนกัน</p>
-     ${ai('เรื่องแรก ขออธิบายให้ก่อนนะ แล้วค่อยให้ลองทำโจทย์')}
+     ${ai('เรื่องแรก ขออธิบายให้ก่อนนะ แล้วค่อยให้ลองทำโจทย์ (เรื่องที่สอง ผมจะให้คุณลองเองก่อน)')}
      ${ai('<b>ดอกเบี้ยทบต้น</b> คือดอกเบี้ยปีนี้ถูกรวมเข้ากับเงินต้น ปีหน้าเลยได้ดอกจากก้อนที่ใหญ่ขึ้น')}
      ${ai('ทางลัดคือ '+EXR.rule)}
      ${ai('ตัวอย่าง: '+EXR.ex.map(([r,y])=>`${r}% ต่อปี → ${EXR.k} ÷ ${r} ≈ ${y} → ${EXR.times}ในราว <b>${y} ปี</b>`).join('<br>'))}
@@ -455,7 +455,8 @@ const head=(P,pi,sub)=>`<div class="ph"><div class="lt">${pi+1}</div><div><h2>�
 PARTS.forEach((P,pi)=>{
   const last = pi===PARTS.length-1;
   if (P.pref) STEPS.push({pi, kind:'pref', html:`${head(P,pi,'ตอนที่ 1: ก่อนเริ่ม ตอบตามที่คุณทำจริงๆ')}<div class="q"><h3>${P.prefQ}</h3>
-      <div class="opts">${P.pref.map(([v,t])=>`<button class="o" data-pref="${v}">${t}</button>`).join('')}</div></div>`});
+      <div class="opts">${P.pref.map(([v,t])=>`<button class="o" data-pref="${v}">${t}</button>`).join('')}</div>
+      <p class="hint" style="margin:12px 0 0">ไม่ว่าเลือกแบบไหน คุณจะได้ลองทั้งสองแบบ: เรื่องแรก AI อธิบายก่อน เรื่องที่สองคุณลองเองก่อน ตอนจบจะบอกว่าแบบที่คุณชอบได้ผลกับคุณไหม</p></div>`});
   else STEPS.push({pi, kind:'belief', html:`${head(P,pi,'ตอนที่ 1: คุณคิดว่าตัวเองเป็นแบบไหน')}${P.beliefs.map((b,si)=>`<div class="stmt"><h3>${b[0]}</h3>${lik(pi,si)}</div>`).join('')}`});
   const blk=l=>`<div class="block"><span class="tagl">${l.tag}</span><h3>${l.h}</h3>${l.body}</div>`;
   if (P.guess){
