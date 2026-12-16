@@ -441,7 +441,7 @@ addEventListener('hashchange',route);
 (document.getElementById('stepTxt')||{}).textContent='บทเรียนสั้นๆ โจทย์ '+NQ+' ข้อ ใน 4 พาร์ท';
 document.getElementById('timeTxt').textContent= FULL?'ราว 8 นาที':ALL?'ราว 5 นาที':'ราว 2 นาที';
 const ALL_URL = location.pathname+'?all'+(TEST?'&test':''), BOOTH_URL = location.pathname+(TEST?'?test':'');
-const ml=document.getElementById('modeLink'); ml.textContent= ALL?'กลับไปแบบสั้น 2 นาที':'อยากลองครบ 4 พาร์ท (ราว 5 นาที)'; ml.href= ALL?BOOTH_URL:ALL_URL;
+const ml=document.getElementById('modeLink'); ml.style.display='none'; ml.textContent= ALL?'กลับไปแบบสั้น 2 นาที':'อยากลองครบ 4 พาร์ท (ราว 5 นาที)'; ml.href= ALL?BOOTH_URL:ALL_URL;
 /* ---------- build the test ---------- */
 const ST = { belief:{}, ans:{}, conf:{}, pred:{}, t:{}, read:{}, guess:{} };
 const flow=document.getElementById('flow');
@@ -557,7 +557,7 @@ function finish(){
   sprite(code);   /* ตัวละครพิกเซลสร้างจากคะแนน ไม่มีชื่อหรือคำอธิบาย */
   const isMatch=o=> o.P.pref ? o.prefCheck==='match' : (o.P.id!=='CO' && o.d===0) ? false : (o.belL!==50 && (o.belL>50?'L':'R')===o.side);
   const match=OUT.filter(isMatch).length;
-  R={v:6, page:'main', nick:(()=>{ let x=0,y=0; PARTS.forEach((P,pi)=>{ if(P.pred){ x+=ST.pred[pi]||0; y+=P.qs.reduce((a,q,qi)=>a+(ST.ans[pi+'-'+qi]===q.a?1:0),0);} }); return nickOf(x,y); })(), arm:ARM, explainedRule:EXR.k, test:TEST||undefined, mode:MODE, code, total:correctAll+'/'+NQ,
+  R={v:6, page:'main', nick:(()=>{ let x=0,y=0,n=0; PARTS.forEach((P,pi)=>{ if(P.pred){ x+=ST.pred[pi]||0; n+=P.qs.length; y+=P.qs.reduce((a,q,qi)=>a+(ST.ans[pi+'-'+qi]===q.a?1:0),0);} }); return nickOf(x,y,n); })(), arm:ARM, explainedRule:EXR.k, test:TEST||undefined, mode:MODE, code, total:correctAll+'/'+NQ,
      preference: ST.pref==='R'?'read_first':ST.pref==='L'?'try_first':undefined,
      parts:OUT.map(o=>({axis:o.P.id, real:o.P[o.side][0], tie:o.tie||undefined,
        realPct:o.P.lean?null:(o.tie?50:o.side==='L'?o.pctL:100-o.pctL),
@@ -574,7 +574,7 @@ function finish(){
     ${voteBox()}
     ${sendCard()}
     <div class="rhero2 pxbox" style="--gc:${G.gc};--gb:${G.gb}">
-      <div class="unlock px rv">NEW CHARACTER UNLOCKED!</div>
+      <div class="unlock rv" style="font-family:Kanit,sans-serif">ของที่ระลึกจากคะแนนวันนี้</div>
       <div class="rgrid">
         <div class="stage">
           <canvas id="sprCv" class="spr" width="30" height="20" aria-label="ตัวละครจากคะแนนของคุณวันนี้"></canvas></div>
@@ -598,7 +598,7 @@ function finish(){
     ${OUT.length>1?`<div class="sumgrid"><div><b>${correctAll}/${NQ}</b>ข้อที่ทำถูก</div><div><b>${match}/${OUT.length}</b>แกนที่ตรงกับที่คุณคิด</div></div>`:''}
     <div class="card"><h3 style="margin:0 0 6px">ทำไมต้องวัด?</h3><p style="margin:0 0 8px">คนเราต่างกันจริง แต่งานวิจัยพบว่าแบบที่เราคิดว่าเหมาะกับตัวเอง มักไม่ได้บอกว่าวิธีไหนทำให้เราเรียนได้จริง ยิ่งเรียนกับ AI ทุกอย่างยิ่งรู้สึกเข้าใจง่าย <b>The Passenger Test</b> เลยไม่แปะป้ายให้ใคร แต่วัดจากโจทย์ที่คุณทำเอง</p>
       <p class="muted" style="margin:0">ผลนี้เป็นของวันนี้ เรื่องนี้ จากโจทย์ ${NQ} ข้อ ไม่ใช่ตัวตนถาวร ลองเรื่องอื่นอาจได้ผลอื่น</p></div>
-    <div class="btnrow"><button class="btn" style="--c:${G.gc}" onclick="location.hash='axes'">แต่ละแกนวัดอะไร</button>${ALL?'':`<button class="btn" style="--c:var(--p2)" onclick="location.href=ALL_URL">ลองครบ 4 พาร์ท (ราว 5 นาที)</button>`}<button class="btn ghost" onclick="location.href=location.pathname+location.search">ทำอีกครั้ง</button></div>
+    <div class="btnrow"><button class="btn" style="--c:${G.gc}" onclick="location.hash='axes'">แต่ละแกนวัดอะไร</button><button class="btn ghost" onclick="location.href=location.pathname+location.search">ทำอีกครั้ง</button></div>
     <p class="aifoot">AI ส่วนใหญ่อธิบายให้ก่อน เราเช็กว่าแบบนั้นได้ผลกับคุณจริงไหม</p></div>`;
   res.querySelectorAll('[data-row]').forEach(r=>r.addEventListener('click',()=>{ res.querySelectorAll('.row').forEach(x=>x.classList.remove('on')); r.classList.add('on'); panel(+r.dataset.row); }));
   panel(0); window.scrollTo({top:0});
@@ -619,9 +619,10 @@ function share(){
   else { navigator.clipboard?.writeText(url); const b=document.getElementById('shareBtn'); if(b) b.textContent='คัดลอกลิงก์แล้ว'; }
 }
 /* ฉายาของผลวันนี้ (ทายไว้ เทียบ ทำได้จริง) เป็นของวันนี้ เรื่องนี้ ไม่ใช่ประเภทของคน */
-const nickOf=(x,y)=> x>y?'over':x===y?'exact':'under';
-function nickBox(x,y){ const k=nickOf(x,y);
-  const T={over:['ซ้อนท้าย 🛵',`ทายไว้ ${x} ทำได้ ${y} · วันนี้ AI ขี่ให้อยู่`,'#c2410c','ไม่ใช่ความผิดคุณ คำอธิบายของ AI ลื่นจนรู้สึกว่าเข้าใจ เพื่อน 6 ใน 10 คนที่ผมลองก็ทายเกิน'],
+const nickOf=(x,y,n)=> x>y?'over':x===y?(n&&y*2<n?'practice':'exact'):'under';
+function nickBox(x,y,n){ const k=nickOf(x,y,n);
+  const T={over:['ซ้อนท้าย 🛵',`ทายไว้ ${x} ทำได้ ${y} · วันนี้ความรู้สึกนำหน้าสิ่งที่ทำได้`,'#c2410c','ไม่ใช่ความผิดคุณ คำอธิบายที่ลื่นทำให้รู้สึกว่าเข้าใจ เพื่อน 6 ใน 10 คนที่ผมลองก็ทายเกิน'],
+           practice:['คนขับฝึกหัด 🔰',`ทายไว้ ${x} ทำได้ ${y} · รู้ตัวแม่น แต่เรื่องนี้ยังต้องฝึก`,'#7a5cc2',''],
            exact:['คนขับ 🏍️',`ทายไว้ ${x} ทำได้ ${y} · รู้ตัวแม่นว่าทำเองได้แค่ไหน`,'#0f8a68',''],
            under:['คนขับถ่อมตัว 🚀',`ทายไว้ ${x} ทำได้ ${y} · ทำได้มากกว่าที่คิด`,'#2f7fd6','']}[k];
   return `<div class="nick" style="--nc:${T[2]}"><span>ฉายาวันนี้ · เรื่องดอกเบี้ยทบต้น</span><b>${T[0]}</b><small>${T[1]}</small>${T[3]?`<small style="font-size:14px;color:var(--soft);margin-top:4px">${T[3]}</small>`:''}
@@ -637,7 +638,7 @@ function predBox(){
     return `<div class="pr" style="--c:${P.c}"><span class="pn">พาร์ท ${pi+1} · ${P.title}</span><span class="pv">คุณทาย <b>${x}</b> ข้อ ทำได้ <b>${y}</b> ข้อ</span>${tag}${cmp?`<div class="cmp ${o.prefCheck}">${cmp}</div>`:''}</div>`; }).join('');
   const tag = tp>tc?'<span class="pt over">ทายเกิน</span>':tp===tc?'<span class="pt ok">ทายตรง</span>':'<span class="pt under">ทำได้มากกว่าที่ทาย</span>';
   const one = PARTS.filter(P=>P.pred).length<2;
-  return `<div class="predbox predhero pxbox">${nickBox(tp,tc)}<h2>ทายไว้ vs ทำได้จริง</h2>${rows}
+  return `<div class="predbox predhero pxbox">${nickBox(tp,tc,tn)}<h2>ทายไว้ vs ทำได้จริง</h2>${rows}
     <div class="pr total"${one?' style="display:none"':''}><span class="pn">รวม</span><span class="pv">คุณทาย <b>${tp}</b> ข้อ ทำได้ <b>${tc}</b> ข้อ <span class="hint">(จาก ${tn} ข้อ)</span></span>${tag}</div></div>`;
 }
 function reveal(code, res){
