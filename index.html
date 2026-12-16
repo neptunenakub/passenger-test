@@ -242,16 +242,9 @@
       <h1>AI สอนแบบไหน<br>ได้ผลกับคุณจริงๆ?</h1>
       <p>ไม่ใช่แบบที่คุณคิดว่าชอบ แต่แบบที่คุณทำโจทย์ได้จริง</p>
     </section>
-    <div class="steps">
-      <div class="sc" style="--c:var(--p1)"><div class="ill">🗳️</div><span class="tg">STEP 1</span><h3>บอกว่าคุณคิดอย่างไร</h3><p>ตอบตามจริงว่าคุณชอบเรียนแบบไหน</p></div>
-      <div class="sc" style="--c:var(--p2)"><div class="ill">🤖</div><span class="tg">STEP 2</span><h3>เรียนกับ AI ติวเตอร์แล้วลองทำจริง</h3><p id="stepTxt">บทเรียนสั้นๆ โจทย์ 20 ข้อ ใน 4 พาร์ท</p></div>
-      <div class="sc" style="--c:var(--p4)"><div class="ill">🎆</div><span class="tg">STEP 3</span><h3>ดูผลที่วัดได้จริง</h3><p>เทียบสิ่งที่คุณคิด กับสิ่งที่คุณทำได้จริง</p></div>
-    </div>
-    <div class="letters">
-      <div style="--c:var(--p1)"><b>วิธีที่ AI สอน</b>อธิบายก่อน · ลองเองก่อน</div>
-      <div style="--c:var(--p2)"><b>แบบคำอธิบาย</b>ทีละขั้น · ตัวอย่าง</div>
-      <div style="--c:var(--p3)"><b>ความมั่นใจ</b>ทายไว้ · ทำได้จริง</div>
-      <div style="--c:var(--p4)"><b>จำหรือใช้</b>จำกฎ · ใช้กับเรื่องใหม่</div>
+    <div style="text-align:center;padding:4px 18px 0">
+      <p style="font-family:Kanit,sans-serif;font-size:19px;margin:0 0 16px">ทายก่อนว่าจะทำถูกกี่ข้อ แล้วดูว่าทำได้จริงแค่ไหน</p>
+      <button class="btn" id="startBig" style="--c:var(--p1);font-size:22px;padding:16px 44px">เริ่มเลย →</button>
     </div>
     <p class="hint" style="text-align:center;margin:20px 0 0"><span id="timeTxt">ราว 8 นาที</span> · ไม่ถามชื่อ · ห้ามใช้เครื่องคิดเลขหรือ AI<br><a id="modeLink" style="text-decoration:underline"></a></p>
   </div>
@@ -267,7 +260,8 @@
 <script>
 /* ---------- ตั้งค่าก่อนใช้งานจริง ---------- */
 const BOOTH = "";                        // เช่น "บูธ 12"
-const VOTE_HOW = "";                     // วิธีโหวตตามที่ผู้จัดแจ้ง
+const VOTE_HOW = "";                     // วิธีโหวตตามที่ผู้จัดแจ้ง เช่น "สแกน QR โหวตที่ป้ายหน้าบูธ"
+const VOTE_URL = "";                     // ลิงก์หน้าโหวต ถ้าผู้จัดมีให้ (ว่างไว้ได้)
 const FORM = { action: "https://docs.google.com/forms/d/e/1FAIpQLSdHlfKIfkoM7liK8RnS16tdQ65Lf5dk_-JjTjVCPSdvRwE0fA/formResponse", entry: "entry.645722559" };  // Google Form: .../formResponse และ entry.123456
 /* ------------------------------------------ */
 
@@ -365,10 +359,13 @@ const PARTS = [
    mean:{L:'คุณจำตัวกฎได้แม่นกว่าการเอาไปใช้กับเรื่องใหม่', R:'คุณเอากฎไปใช้กับเรื่องใหม่ได้ดีกว่าการจำตัวกฎ'} }
 ];
 
-/* โหมดสั้นสำหรับบูธ (ค่าเริ่มต้น) · ฉบับเต็ม 21 ข้อ: ใส่ ?full ท้ายลิงก์ */
+/* โหมดบูธ (ค่าเริ่มต้น): พาร์ท 1 อย่างเดียว ราว 2 นาที · ครบ 4 พาร์ทแบบสั้น: ?all · ฉบับเต็ม 21 ข้อ: ?full */
 const FULL = new URLSearchParams(location.search).has('full');
+const ALL = FULL || new URLSearchParams(location.search).has('all');
+const MODE = FULL ? 'full' : ALL ? 'quick' : 'booth';
 const QUICK_Q = { GL:[0,1,2,3], SE:[0,1,4], CO:[1,2,4], MA:[1,2,4] };
 if (!FULL) PARTS.forEach(P=>{ P.beliefs=P.beliefs.slice(0,3); P.qs=QUICK_Q[P.id].map(i=>P.qs[i]); if(P.guess) P.guess=P.guess.slice(0,2); });
+if (!ALL) PARTS.splice(1);
 const TEST = new URLSearchParams(location.search).has('test');
 const NQ = PARTS.reduce((a,P)=>a+P.qs.length,0);
 /* สีของตัวละครพิกเซล (ตามตัวอักษร 2 ตัวแรกของรหัสภายใน) · ไม่แสดงชื่อหรือคำอธิบายใดๆ */
@@ -419,7 +416,7 @@ let TICK=0;
 setInterval(()=>{ TICK++; document.querySelectorAll('img.spr[data-code]').forEach(im=>{ const fr=SPF[im.dataset.code]; if(fr) im.src=fr[TICK%fr.length].url; }); }, 380);
 
 /* ---------- header + หน้า "แต่ละแกนวัดอะไร" ---------- */
-['lnTest','cta'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{ e.preventDefault(); history.pushState('',document.title,location.pathname+location.search); route(); startTest(); }));
+['lnTest','cta','startBig'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{ e.preventDefault(); history.pushState('',document.title,location.pathname+location.search); route(); startTest(); }));
 document.getElementById('vAxes').innerHTML = `<section style="max-width:760px;margin:0 auto;padding:34px 18px 10px"><h1 style="margin:0 0 6px">แต่ละแกนวัดอะไร</h1>
   <p class="muted" style="margin:0 0 22px">ทุกแกนวัดจากโจทย์ที่คุณทำจริง แล้วเทียบกับสิ่งที่คุณบอกไว้ก่อนเริ่ม ผลเป็นของวันนี้ เรื่องนี้ ไม่ใช่ตัวตนถาวร</p>
   ${PARTS.map((P,pi)=>`<div class="axcard" style="--c:${P.c}"><h3>พาร์ท ${pi+1} · ${P.title}</h3><p class="sides">${(P.fx||[P.L[1],P.R[1]]).join(' · ')}</p><p style="margin:0">${P.how}</p></div>`).join('')}
@@ -435,9 +432,10 @@ function route(){
 }
 addEventListener('hashchange',route);
 
-document.getElementById('stepTxt').textContent='บทเรียนสั้นๆ โจทย์ '+NQ+' ข้อ ใน 4 พาร์ท';
-document.getElementById('timeTxt').textContent= FULL?'ราว 8 นาที':'ราว 3-4 นาที';
-const ml=document.getElementById('modeLink'); ml.textContent= FULL?'อยากเล่นแบบสั้น 3-4 นาที':'อยากเล่นฉบับเต็ม 21 ข้อ'; ml.href= FULL?location.pathname:location.pathname+'?full';
+(document.getElementById('stepTxt')||{}).textContent='บทเรียนสั้นๆ โจทย์ '+NQ+' ข้อ ใน 4 พาร์ท';
+document.getElementById('timeTxt').textContent= FULL?'ราว 8 นาที':ALL?'ราว 5 นาที':'ราว 2 นาที';
+const ALL_URL = location.pathname+'?all'+(TEST?'&test':''), BOOTH_URL = location.pathname+(TEST?'?test':'');
+const ml=document.getElementById('modeLink'); ml.textContent= ALL?'กลับไปแบบสั้น 2 นาที':'อยากลองครบ 4 พาร์ท (ราว 5 นาที)'; ml.href= ALL?BOOTH_URL:ALL_URL;
 /* ---------- build the test ---------- */
 const ST = { belief:{}, ans:{}, conf:{}, pred:{}, t:{}, read:{}, guess:{} };
 const flow=document.getElementById('flow');
@@ -449,7 +447,7 @@ function lik(pi,si){
 }
 const head=(P,pi,sub)=>`<div class="ph"><div class="lt">${pi+1}</div><div><h2>พาร์ท ${pi+1} · ${P.title}</h2><p>${P.desc}</p></div></div><p class="sub">${sub}</p>`;
 PARTS.forEach((P,pi)=>{
-  const last = pi===3;
+  const last = pi===PARTS.length-1;
   if (P.pref) STEPS.push({pi, kind:'pref', html:`${head(P,pi,'ตอนที่ 1: ก่อนเริ่ม ตอบตามที่คุณทำจริงๆ')}<div class="q"><h3>${P.prefQ}</h3>
       <div class="opts">${P.pref.map(([v,t])=>`<button class="o" data-pref="${v}">${t}</button>`).join('')}</div></div>`});
   else STEPS.push({pi, kind:'belief', html:`${head(P,pi,'ตอนที่ 1: คุณคิดว่าตัวเองเป็นแบบไหน')}${P.beliefs.map((b,si)=>`<div class="stmt"><h3>${b[0]}</h3>${lik(pi,si)}</div>`).join('')}`});
@@ -545,11 +543,14 @@ function finish(){
     OUT.push({P,pi,belL,pctL,side,tie,score,d,prefCheck,cL:L,cR:Rr,nL:P.qs.filter(q=>q.s==='L').length,nR:P.qs.filter(q=>q.s==='R').length});
   });
   const P0=PARTS[0], guessOk=P0.guess?P0.guess.reduce((a,q,gi)=>a+(ST.guess['0-'+gi]===q.a?1:0),0):0;
-  const code=OUT.map(o=>o.P[o.side][0]).join(''), G=GROUPS.find(x=>x.k===code.slice(0,2));
+  const o0=OUT[0], n0=PARTS[0].qs.length;
+  const code = OUT.length===4 ? OUT.map(o=>o.P[o.side][0]).join('')
+    : o0.P[o0.side][0] + (guessOk>0?'E':'S') + (ST.pred[0]>o0.score?'O':'C') + (o0.score>=n0-1?'A':'M');
+  const G=GROUPS.find(x=>x.k===code.slice(0,2));
   sprite(code);   /* ตัวละครพิกเซลสร้างจากคะแนน ไม่มีชื่อหรือคำอธิบาย */
   const isMatch=o=> o.P.pref ? o.prefCheck==='match' : (o.P.id!=='CO' && o.d===0) ? false : (o.belL!==50 && (o.belL>50?'L':'R')===o.side);
   const match=OUT.filter(isMatch).length;
-  R={v:5, page:'main', arm:ARM, explainedRule:EXR.k, test:TEST||undefined, mode:FULL?'full':'quick', code, total:correctAll+'/'+NQ,
+  R={v:5, page:'main', arm:ARM, explainedRule:EXR.k, test:TEST||undefined, mode:MODE, code, total:correctAll+'/'+NQ,
      preference: ST.pref==='R'?'read_first':ST.pref==='L'?'try_first':undefined,
      parts:OUT.map(o=>({axis:o.P.id, real:o.P[o.side][0], tie:o.tie||undefined,
        realPct:o.P.lean?null:(o.tie?50:o.side==='L'?o.pctL:100-o.pctL),
@@ -563,38 +564,52 @@ function finish(){
   const res=document.getElementById('result'); res.style.display='block';
   res.innerHTML = `
     ${predBox()}
+    ${voteBox()}
     <div class="rhero2 pxbox" style="--gc:${G.gc};--gb:${G.gb}">
       <div class="unlock px rv">NEW CHARACTER UNLOCKED!</div>
       <div class="rgrid">
-        <div class="stage"><div id="load" class="px">ANALYZING<span id="dots"></span><div class="pbar"><i id="pfill"></i></div></div>
+        <div class="stage">
           <canvas id="sprCv" class="spr" width="30" height="20" aria-label="ตัวละครจากคะแนนของคุณวันนี้"></canvas></div>
         <div class="who rv"><div class="lead">สิ่งที่วัดได้วันนี้</div>
           <ul class="facts">${OUT.map(fact).join('')}</ul>
           <p class="hint" style="margin:8px 0 0">ตัวละครนี้สร้างจากคะแนนวันนี้ ลองเรื่องอื่นอาจได้ตัวอื่น</p></div>
       </div>
       <div class="grass rv"></div>
+      <p class="hint" style="text-align:center;margin:10px 0 0">The Passenger Test · neptunenakub.github.io/passenger-test</p>
     </div>
     <div id="after" class="rv">
     <p class="hint" style="text-align:center;margin:-14px 0 20px">📸 แคปหน้าจอไปอวดเพื่อนได้เลย</p>
     <div class="quote" style="--gc:${G.gc}">"ความรู้สึกว่าเข้าใจ ไม่เท่ากับการทำได้เอง"<small>The Passenger Test วัดอย่างที่สอง</small></div>
-    <h2 style="margin:0 0 16px">ผลแต่ละแกน <span class="hint">(แตะแต่ละแถวเพื่อดูคำอธิบาย)</span></h2>
+    <h2 style="margin:0 0 16px">${OUT.length>1?'ผลแต่ละแกน <span class="hint">(แตะแต่ละแถวเพื่อดูคำอธิบาย)</span>':'ผลที่วัดได้'}</h2>
     <div class="tbl2 pxbox"><div id="rows">${OUT.map((o,k)=>{ const P=o.P, pR=100-o.pctL, nm=P.fx||[P.L[1],P.R[1]], even=P.id!=='CO'&&o.d===0;
       return `<div class="row${k===0?' on':''}" data-row="${k}" style="--c:${P.c}">
         <div class="lab"><span data-x="${pR}" style="left:50%"><b>${rowLab(o)}</b></span></div>
         <div class="trk"><div class="dot" data-x="${pR}" style="left:50%"></div></div>
         <div class="ends"><span class="${!even&&o.side==='L'?'w':''}">${nm[0]}</span><span class="${!even&&o.side==='R'?'w':''}">${nm[1]}</span></div></div>`; }).join('')}</div>
       <div class="panel" id="panel"></div></div>
-    <div class="sumgrid"><div><b>${correctAll}/${NQ}</b>ข้อที่ทำถูก</div><div><b>${match}/4</b>แกนที่ตรงกับที่คุณคิด</div></div>
-    <div class="card"><h3 style="margin:0 0 6px">ทำไมต้องวัด?</h3><p style="margin:0 0 8px">หลายคนเชื่อว่าตัวเองชอบเรียนแบบหนึ่ง แต่ความเชื่อนี้ไม่ได้บอกเสมอไปว่าแบบไหนได้ผลจริง ยิ่งเรียนกับ AI ทุกอย่างยิ่งรู้สึกเข้าใจง่าย <b>The Passenger Test</b> เลยวัดแทนการเดา</p>
+    ${OUT.length>1?`<div class="sumgrid"><div><b>${correctAll}/${NQ}</b>ข้อที่ทำถูก</div><div><b>${match}/${OUT.length}</b>แกนที่ตรงกับที่คุณคิด</div></div>`:''}
+    <div class="card"><h3 style="margin:0 0 6px">ทำไมต้องวัด?</h3><p style="margin:0 0 8px">คนเราต่างกันจริง แต่งานวิจัยพบว่าแบบที่เราคิดว่าเหมาะกับตัวเอง มักไม่ได้บอกว่าวิธีไหนทำให้เราเรียนได้จริง ยิ่งเรียนกับ AI ทุกอย่างยิ่งรู้สึกเข้าใจง่าย <b>The Passenger Test</b> เลยไม่แปะป้ายให้ใคร แต่วัดจากโจทย์ที่คุณทำเอง</p>
       <p class="muted" style="margin:0">ผลนี้เป็นของวันนี้ เรื่องนี้ จากโจทย์ ${NQ} ข้อ ไม่ใช่ตัวตนถาวร ลองเรื่องอื่นอาจได้ผลอื่น</p></div>
-    <div class="vote"><div class="big">ชอบไหม? โหวตให้ JubJai 🧡</div><p style="margin:6px 0 0">${VOTE_HOW || (BOOTH?'โหวตได้ที่ '+BOOTH:'โหวตได้ที่บูธของเรา')}</p></div>
     ${FORM.action&&FORM.entry?`<div class="card" style="text-align:center"><h3 style="margin:0">ช่วยงานวิจัยของเรา</h3><p class="muted">ส่งผลแบบไม่ระบุชื่อ</p><button class="btn" id="sendBtn" style="--c:var(--p2)">ส่งผลของฉัน</button><p class="muted" id="sendMsg"></p></div>`:''}
-    <div class="btnrow"><button class="btn" style="--c:${G.gc}" onclick="location.hash='axes'">แต่ละแกนวัดอะไร</button><button class="btn ghost" onclick="location.href=location.pathname+location.search">ทำอีกครั้ง</button></div>
+    <div class="btnrow"><button class="btn" style="--c:${G.gc}" onclick="location.hash='axes'">แต่ละแกนวัดอะไร</button>${ALL?'':`<button class="btn" style="--c:var(--p2)" onclick="location.href=ALL_URL">ลองครบ 4 พาร์ท (ราว 5 นาที)</button>`}<button class="btn ghost" onclick="location.href=location.pathname+location.search">ทำอีกครั้ง</button></div>
     <p class="aifoot">AI ส่วนใหญ่อธิบายให้ก่อน เราเช็กว่าแบบนั้นได้ผลกับคุณจริงไหม</p></div>`;
   res.querySelectorAll('[data-row]').forEach(r=>r.addEventListener('click',()=>{ res.querySelectorAll('.row').forEach(x=>x.classList.remove('on')); r.classList.add('on'); panel(+r.dataset.row); }));
   panel(0); window.scrollTo({top:0});
   const sb=document.getElementById('sendBtn'); if(sb) sb.onclick=send;
+  const sh=document.getElementById('shareBtn'); if(sh) sh.onclick=share;
   reveal(code, res);
+}
+function voteBox(){
+  const how = VOTE_HOW || (BOOTH ? 'โหวตได้ที่ '+BOOTH : 'ถ้าชอบ ช่วยโหวตให้บูธนี้ด้วยนะครับ 🙏');
+  return `<div class="vote" style="margin:0 6px 26px"><div class="big">ชอบไหม? โหวตให้ JubJai · The Passenger Test 🧡</div>
+    <p style="margin:6px 0 12px">${how}</p>
+    <div class="btnrow" style="margin:0;justify-content:center">${VOTE_URL?`<a class="btn" href="${VOTE_URL}" target="_blank" rel="noopener" style="--c:var(--p4)">ไปหน้าโหวต →</a>`:''}
+    <button class="btn ghost" id="shareBtn">ส่งให้เพื่อนลอง</button></div></div>`;
+}
+function share(){
+  const url='https://neptunenakub.github.io/passenger-test/', text='ลองทายดูว่าจะทำถูกกี่ข้อ แล้วดูว่าทำได้จริงแค่ไหน · The Passenger Test';
+  if (navigator.share) navigator.share({title:'The Passenger Test', text, url}).catch(()=>{});
+  else { navigator.clipboard?.writeText(url); const b=document.getElementById('shareBtn'); if(b) b.textContent='คัดลอกลิงก์แล้ว'; }
 }
 function predBox(){
   const ok=(pi,qi)=> ST.ans[pi+'-'+qi]===PARTS[pi].qs[qi].a ? 1 : 0;
@@ -605,13 +620,12 @@ function predBox(){
     const o=OUT&&OUT[pi], cmp=P.pref&&o?cmpTxt(o):'';
     return `<div class="pr" style="--c:${P.c}"><span class="pn">พาร์ท ${pi+1} · ${P.title}</span><span class="pv">คุณทาย <b>${x}</b> ข้อ ทำได้ <b>${y}</b> ข้อ</span>${tag}${cmp?`<div class="cmp ${o.prefCheck}">${cmp}</div>`:''}</div>`; }).join('');
   const tag = tp>tc?'<span class="pt over">ทายเกิน</span>':tp===tc?'<span class="pt ok">ทายตรง</span>':'<span class="pt under">ทำได้มากกว่าที่ทาย</span>';
+  const one = PARTS.filter(P=>P.pred).length<2;
   return `<div class="predbox predhero pxbox"><h2>ทายไว้ vs ทำได้จริง</h2>${rows}
-    <div class="pr total"><span class="pn">รวม</span><span class="pv">คุณทาย <b>${tp}</b> ข้อ ทำได้ <b>${tc}</b> ข้อ <span class="hint">(จาก ${tn} ข้อ)</span></span>${tag}</div></div>`;
+    <div class="pr total"${one?' style="display:none"':''}><span class="pn">รวม</span><span class="pv">คุณทาย <b>${tp}</b> ข้อ ทำได้ <b>${tc}</b> ข้อ <span class="hint">(จาก ${tn} ข้อ)</span></span>${tag}</div></div>`;
 }
 function reveal(code, res){
-  const dots=document.getElementById('dots'); let n=0; const di=setInterval(()=>dots.textContent='.'.repeat(++n%4),250);
-  setTimeout(()=>document.getElementById('pfill').style.width='100%',30);
-  setTimeout(()=>{ clearInterval(di); document.getElementById('load').style.display='none';
+  setTimeout(()=>{
     const cv=document.getElementById('sprCv'), x=cv.getContext('2d'); cv.style.display='block';
     const pix=SPX[code].slice().sort(()=>Math.random()-.5); let i=0; const per=Math.ceil(pix.length/45);
     (function step(){ for(let k=0;k<per&&i<pix.length;k++,i++){ const p=pix[i]; x.fillStyle=p[2]; x.fillRect(p[0],p[1],1,1); }
@@ -620,7 +634,7 @@ function reveal(code, res){
         rv.forEach((el,k)=>setTimeout(()=>el.classList.add('show'), 150+k*350));
         setTimeout(fireworks, 350);
         setTimeout(()=>res.querySelectorAll('[data-x]').forEach(x=>x.style.left=clamp(+x.dataset.x, x.tagName==='SPAN'?14:3, x.tagName==='SPAN'?86:97)+'%'), 150+rv.length*350); } })();
-  }, 1800);
+  }, 150);
 }
 /* ---------- ข้อความผล: บอกตัวเลขที่วัดได้ ไม่สรุปว่าคนเป็นแบบไหน ---------- */
 const CMP_SHORT={match:'ตรงกับที่คุณคิด', mismatch:'ไม่ตรงกับที่คุณคิด', equal:'สองแบบได้เท่ากัน'};
