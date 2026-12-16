@@ -621,10 +621,10 @@ function share(){
 /* ฉายาของผลวันนี้ (ทายไว้ เทียบ ทำได้จริง) เป็นของวันนี้ เรื่องนี้ ไม่ใช่ประเภทของคน */
 const nickOf=(x,y)=> x>y?'over':x===y?'exact':'under';
 function nickBox(x,y){ const k=nickOf(x,y);
-  const T={over:['ซ้อนท้าย 🛵',`ทายไว้ ${x} ทำได้ ${y} · วันนี้ AI ยังแบกอยู่บางส่วน`,'#c2410c'],
-           exact:['คนขับ 🏍️',`ทายไว้ ${x} ทำได้ ${y} · ทายตรงเป๊ะ รู้ตัวว่าทำเองได้แค่ไหน`,'#0f8a68'],
-           under:['คนขับถ่อมตัว 🚀',`ทายไว้ ${x} ทำได้ ${y} · ทำได้มากกว่าที่คิด`,'#2f7fd6']}[k];
-  return `<div class="nick" style="--nc:${T[2]}"><span>ฉายาวันนี้ · เรื่องดอกเบี้ยทบต้น</span><b>${T[0]}</b><small>${T[1]}</small>
+  const T={over:['ซ้อนท้าย 🛵',`ทายไว้ ${x} ทำได้ ${y} · วันนี้ AI ขี่ให้อยู่`,'#c2410c','ไม่ใช่ความผิดคุณ คำอธิบายของ AI ลื่นจนรู้สึกว่าเข้าใจ เพื่อน 6 ใน 10 คนที่ผมลองก็ทายเกิน'],
+           exact:['คนขับ 🏍️',`ทายไว้ ${x} ทำได้ ${y} · รู้ตัวแม่นว่าทำเองได้แค่ไหน`,'#0f8a68',''],
+           under:['คนขับถ่อมตัว 🚀',`ทายไว้ ${x} ทำได้ ${y} · ทำได้มากกว่าที่คิด`,'#2f7fd6','']}[k];
+  return `<div class="nick" style="--nc:${T[2]}"><span>ฉายาวันนี้ · เรื่องดอกเบี้ยทบต้น</span><b>${T[0]}</b><small>${T[1]}</small>${T[3]?`<small style="font-size:14px;color:var(--soft);margin-top:4px">${T[3]}</small>`:''}
     <em>ลองใหม่อาจได้อีกฉายา · ในแอปจริงจะสอบซ้ำพรุ่งนี้และวันที่ 7</em></div>`; }
 function sendCard(){ return FORM.action&&FORM.entry?`<div class="card" style="text-align:center;margin:-8px 6px 26px;padding:14px"><p class="muted" style="margin:0 0 8px">ส่งผลแบบไม่ระบุชื่อ ให้ผมนับว่าคนที่บูธทายเกินกี่คน</p><button class="btn" id="sendBtn" style="--c:var(--p2)">ส่งผลของฉัน</button><p class="muted" id="sendMsg" style="margin:6px 0 0"></p></div>`:''; }
 function predBox(){
