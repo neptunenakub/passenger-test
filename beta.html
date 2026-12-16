@@ -301,8 +301,8 @@ const PARTS = [
     สุ่มต่อคนว่าเรื่องไหนได้วิธีไหน: arm A = กฎ 72 อธิบายก่อน / กฎ 114 เดาก่อน · arm B = สลับกัน (ทดสอบ: ?arm=A หรือ ?arm=B) */
  { id:'GL', lean:true, c:'#5b5bd6', L:['G','ลองเองก่อน','✋'], R:['L','AI อธิบายก่อน','🤖'], fx:['ลองเองก่อน','AI อธิบายก่อน'],
    arm:ARM, exK:EXR.k, guK:GUR.k,
-   title:'AI อธิบายก่อน หรือ ลองเองก่อน', desc:'AI ติวเตอร์สอนสองเรื่องด้วยสองวิธี แล้วดูว่าวิธีไหนทำให้คุณทำโจทย์ได้มากกว่า',
-   how:'AI ติวเตอร์สอนสองเรื่อง (กฎ 72 เงินเป็น 2 เท่า และกฎ 114 เงินเป็น 3 เท่า) เรื่องหนึ่งอธิบายให้ก่อนแล้วค่อยทำโจทย์ อีกเรื่องให้ลองเดาก่อนโดยยังไม่สอน แล้วค่อยอธิบายพร้อมเฉลย ระบบสุ่มให้แต่ละคนว่าเรื่องไหนได้วิธีไหน จากนั้นเทียบคะแนนโจทย์ของสองแบบ และเทียบกับแบบที่คุณบอกว่าชอบให้ AI สอน โจทย์มีไม่กี่ข้อ ผลจึงเป็นการลองชิม ไม่ใช่คำตัดสิน',
+   title:'AI อธิบายก่อน หรือ ลองเองก่อน', desc:'เรื่องหนึ่ง AI ทำโจทย์ให้ดูก่อน อีกเรื่องคุณลองเองก่อน แล้วสอบเองทั้งคู่',
+   how:'ทุกคนอ่านสรุปเดียวกันของกฎ 72 (เงินเป็น 2 เท่า) และกฎ 114 (เงินเป็น 3 เท่า) แล้วฝึกเรื่องละ 2 ข้อ เรื่องหนึ่ง AI ทำโจทย์ฝึกให้ดูก่อนแล้วคุณตอบตาม อีกเรื่องคุณลองตอบเองก่อนแล้ว AI ค่อยเฉลย ระบบสุ่มให้แต่ละคนว่าเรื่องไหนได้วิธีไหน จากนั้นเทียบคะแนนโจทย์ของสองแบบ และเทียบกับแบบที่คุณบอกว่าชอบให้ AI สอน โจทย์มีไม่กี่ข้อ ผลจึงเป็นการลองชิม ไม่ใช่คำตัดสิน',
    beliefs:[], pref:[['R','ให้ AI อธิบายก่อน'],['L','ให้ฉันลองเองก่อน']],
    prefQ:'เวลาใช้ AI ช่วยเรียน คุณชอบให้ AI อธิบายก่อน หรือให้คุณลองเองก่อน?',
    lessons:[{tag:'เรื่องที่ 1 · AI อธิบายก่อน', h:EXR.title, body:`
@@ -314,6 +314,14 @@ const PARTS = [
      ${ai('เข้าใจแล้วกด ถัดไป ได้เลย')}`}],
    guessIntro: ai(`เรื่องที่สอง ขอเปลี่ยนวิธี ยังไม่อธิบายนะ ลองเดาก่อนว่าเงินจะเป็น <b>${GUR.times}</b> เมื่อไร ผิดได้ ไม่นับคะแนน เดี๋ยวค่อยอธิบาย`),
    guess: GUR.guess,
+   carry:true, prA: EXR.guess,
+   summary:{tag:'สรุปสั้นๆ · ใช้กับทั้งสองเรื่อง', h:'ดอกเบี้ยทบต้น กับทางลัด 2 ข้อ', body:`
+     <p><b>ดอกเบี้ยทบต้น</b> คือดอกเบี้ยปีนี้ถูกรวมเข้ากับเงินต้น ปีหน้าเลยได้ดอกจากก้อนที่ใหญ่ขึ้น</p>
+     <p><b>กฎ 72</b>: เงินจะเป็น <b>2 เท่า</b> ในราว <b>72 ÷ ดอกเบี้ยต่อปี</b> ปี</p>
+     <p><b>กฎ 114</b>: เงินจะเป็น <b>3 เท่า</b> ในราว <b>114 ÷ ดอกเบี้ยต่อปี</b> ปี</p>
+     <p class="hint" style="margin:0">ใช้เลข % ได้เลย ไม่ต้องแปลงเป็นทศนิยม</p>`},
+   prAIntro: ai(`เรื่องที่ 1 (กฎ ${EXR.k}) ผมทำให้ดูก่อนนะ คุณแค่ตอบตาม`),
+   guessIntro2: ai(`เรื่องที่ 2 (กฎ ${GUR.k}) ผมจะยังไม่ช่วยนะ ลองคิดเองก่อน ตอบแล้วผมค่อยเฉลย`),
    lessonB:{tag:'เรื่องที่ 2 · ลองเองก่อน แล้ว AI ค่อยอธิบาย', h:GUR.title, body:`
      ${ai('ทีนี้อธิบายนะ '+GUR.rule)}
      ${ai('<div id="gfb"></div>')}
@@ -370,7 +378,7 @@ const FULL = new URLSearchParams(location.search).has('full');
 const ALL = FULL || new URLSearchParams(location.search).has('all');
 const MODE = FULL ? 'full' : ALL ? 'quick' : 'booth';
 const QUICK_Q = { GL:[0,1,2,3], SE:[0,1,4], CO:[1,2,4], MA:[1,2,4] };
-if (!FULL) PARTS.forEach(P=>{ P.beliefs=P.beliefs.slice(0,3); P.qs=QUICK_Q[P.id].map(i=>P.qs[i]); if(P.guess) P.guess=P.guess.slice(0,2); });
+if (!FULL) PARTS.forEach(P=>{ P.beliefs=P.beliefs.slice(0,3); P.qs=QUICK_Q[P.id].map(i=>P.qs[i]); if(P.guess) P.guess=P.guess.slice(0,2); if(P.prA) P.prA=P.prA.slice(0,2); });
 if (!ALL) PARTS.splice(1);
 const TEST = new URLSearchParams(location.search).has('test');
 const NQ = PARTS.reduce((a,P)=>a+P.qs.length,0);
@@ -443,7 +451,7 @@ document.getElementById('timeTxt').textContent= FULL?'ราว 8 นาที':
 const ALL_URL = location.pathname+'?all'+(TEST?'&test':''), BOOTH_URL = location.pathname+(TEST?'?test':'');
 const ml=document.getElementById('modeLink'); ml.textContent= ALL?'กลับไปแบบสั้น 2 นาที':'อยากลองครบ 4 พาร์ท (ราว 5 นาที)'; ml.href= ALL?BOOTH_URL:ALL_URL;
 /* ---------- build the test ---------- */
-const ST = { belief:{}, ans:{}, conf:{}, pred:{}, t:{}, read:{}, guess:{} };
+const ST = { belief:{}, ans:{}, conf:{}, pred:{}, t:{}, read:{}, guess:{}, pa:{}, p2:{} };
 const flow=document.getElementById('flow');
 const STEPS=[];
 function lik(pi,si){
@@ -456,18 +464,29 @@ PARTS.forEach((P,pi)=>{
   const last = pi===PARTS.length-1;
   if (P.pref) STEPS.push({pi, kind:'pref', html:`${head(P,pi,'ตอนที่ 1: ก่อนเริ่ม ตอบตามที่คุณทำจริงๆ')}<div class="q"><h3>${P.prefQ}</h3>
       <div class="opts">${P.pref.map(([v,t])=>`<button class="o" data-pref="${v}">${t}</button>`).join('')}</div>
-      <p class="hint" style="margin:12px 0 0">ไม่ว่าเลือกแบบไหน คุณจะได้ลองทั้งสองแบบ: เรื่องแรก AI อธิบายก่อน เรื่องที่สองคุณลองเองก่อน ตอนจบจะบอกว่าแบบที่คุณชอบได้ผลกับคุณไหม</p></div>`});
+      <p class="hint" style="margin:12px 0 0">ไม่ว่าเลือกแบบไหน คุณจะได้ลองทั้งสองแบบ: เรื่องแรก AI ทำให้ดูก่อน เรื่องที่สองคุณลองเองก่อน ตอนจบจะบอกว่าแบบที่คุณชอบได้ผลกับคุณไหม</p></div>`});
   else STEPS.push({pi, kind:'belief', html:`${head(P,pi,'ตอนที่ 1: คุณคิดว่าตัวเองเป็นแบบไหน')}${P.beliefs.map((b,si)=>`<div class="stmt"><h3>${b[0]}</h3>${lik(pi,si)}</div>`).join('')}`});
   const blk=l=>`<div class="block"><span class="tagl">${l.tag}</span><h3>${l.h}</h3>${l.body}</div>`;
-  if (P.guess){
+  const sol=(k,q)=>{ const r=q.h.match(/(\d+)%/)[1]; return `${k} ÷ ${r} ≈ ${q.o[q.a].replace(' ปี','')} → ราว <b>${q.o[q.a]}</b>`; };
+  if (P.carry){
+    STEPS.push({pi, rk:pi+'a', kind:'lesson', html:`${head(P,pi,'ตอนที่ 2: อ่านสรุปสั้นๆ (กด ถัดไป แล้วจะกลับมาดูไม่ได้)')}${blk(P.summary)}`});
+    STEPS.push({pi, kind:'prA', html:`${head(P,pi,'ตอนที่ 3: เรื่องที่ 1 · AI ทำให้ดูก่อน แล้วคุณตอบ')}${P.prAIntro}
+      ${P.prA.map((q,xi)=>`<div class="q"><div class="num">ฝึก ${xi+1}/${P.prA.length}</div><h3>${q.h}</h3>${ai('ข้อนี้คิดแบบนี้: '+sol(P.exK,q))}
+      <div class="opts">${q.o.map((o,oi)=>`<button class="o" data-pa="${pi}-${xi}" data-v="${oi}">${o}</button>`).join('')}</div></div>`).join('')}`});
+    STEPS.push({pi, kind:'guess', html:`${head(P,pi,'ตอนที่ 4: เรื่องที่ 2 · ลองเองก่อน แล้ว AI ค่อยเฉลย')}${P.guessIntro2}
+      ${P.guess.map((q,gi)=>`<div class="q"><div class="num">ฝึก ${gi+1}/${P.guess.length}</div><h3>${q.h}</h3>
+      <div class="opts">${q.o.map((o,oi)=>`<button class="o" data-g="${pi}-${gi}" data-v="${oi}">${o}</button>`).join('')}</div><div id="gf${pi}-${gi}"></div></div>`).join('')}`});
+  } else if (P.guess){
     STEPS.push({pi, rk:pi+'a', kind:'lesson', html:`${head(P,pi,'ตอนที่ 2: AI ติวเตอร์สอนเรื่องที่ 1 (กด ถัดไป แล้วจะกลับมาดูไม่ได้)')}${P.lessons.map(blk).join('')}`});
     STEPS.push({pi, kind:'guess', html:`${head(P,pi,'ตอนที่ 3: เรื่องที่ 2 ลองเองก่อน (ผิดได้ ไม่นับคะแนน)')}${P.guessIntro||''}
       ${P.guess.map((q,gi)=>`<div class="q"><div class="num">เดา ${gi+1}/${P.guess.length}</div><h3>${q.h}</h3>
       <div class="opts">${q.o.map((o,oi)=>`<button class="o" data-g="${pi}-${gi}" data-v="${oi}">${o}</button>`).join('')}</div></div>`).join('')}`});
     STEPS.push({pi, rk:pi+'b', kind:'lesson', gfb:true, html:`${head(P,pi,'ตอนที่ 4: AI ติวเตอร์อธิบายเรื่องที่ 2 พร้อมเฉลย (กด ถัดไป แล้วจะกลับมาดูไม่ได้)')}${blk(P.lessonB)}`});
   } else if (P.lessons.length) STEPS.push({pi, rk:pi, kind:'lesson', html:`${head(P,pi,'ตอนที่ 2: อ่านบทเรียน (กด ถัดไป แล้วจะกลับมาดูไม่ได้)')}${P.lessons.map(blk).join('')}`});
-  STEPS.push({pi, kind:'quiz', last, html:`${head(P,pi, P.guess?'ตอนที่ 5: ทำโจทย์ของทั้งสองเรื่อง ห้ามย้อนกลับไปดูบทเรียน':P.lessons.length?'ตอนที่ 3: ลองทำจริง ห้ามย้อนกลับไปดูบทเรียน':'ตอนที่ 2: ลองทำจริง')}
-    ${P.pred?`<div class="q pred"><h3>หลังจากนี้มีโจทย์ ${P.qs.length} ข้อ คุณคิดว่าจะทำถูกกี่ข้อ?</h3><div class="opts">${[...Array(P.qs.length+1).keys()].map(n=>`<button class="o" data-p="${pi}" data-v="${n}">${n}</button>`).join('')}</div></div>`:''}
+  STEPS.push({pi, kind:'quiz', last, html:`${head(P,pi, P.carry?'ตอนที่ 5: สอบเอง ไม่มี AI ช่วย ห้ามย้อนกลับไปดู':P.guess?'ตอนที่ 5: ทำโจทย์ของทั้งสองเรื่อง ห้ามย้อนกลับไปดูบทเรียน':P.lessons.length?'ตอนที่ 3: ลองทำจริง ห้ามย้อนกลับไปดูบทเรียน':'ตอนที่ 2: ลองทำจริง')}
+    ${P.pred&&P.carry?`<div class="q pred"><h3>ต่อไปเป็นโจทย์ ${P.qs.length} ข้อ ทำเองไม่มี AI ช่วย ทายว่าเรื่องละจะถูกกี่ข้อ</h3>
+      ${[['R',`เรื่องที่ AI ทำให้ดู (กฎ ${P.exK})`],['L',`เรื่องที่ลองเอง (กฎ ${P.guK})`]].map(([sd,lb])=>`<div class="k" style="margin:12px 0 6px;font-family:Kanit,sans-serif">${lb}</div><div class="opts">${[...Array(P.qs.length/2+1).keys()].map(n=>`<button class="o" data-p2="${pi}-${sd}" data-v="${n}">${n}</button>`).join('')}</div>`).join('')}</div>`:''}
+    ${P.pred&&!P.carry?`<div class="q pred"><h3>หลังจากนี้มีโจทย์ ${P.qs.length} ข้อ คุณคิดว่าจะทำถูกกี่ข้อ?</h3><div class="opts">${[...Array(P.qs.length+1).keys()].map(n=>`<button class="o" data-p="${pi}" data-v="${n}">${n}</button>`).join('')}</div></div>`:''}
     <div class="qwrap${P.pred?'':' on'}" id="qw${pi}">${P.qs.map((q,qi)=>`<div class="q"><div class="num">ข้อ ${qi+1}/${P.qs.length}</div>${q.pic||''}<h3>${q.h}</h3>
       <div class="opts${q.o[0].length>14?' one':''}">${q.o.map((o,oi)=>`<button class="o" data-q="${pi}-${qi}" data-v="${oi}">${o}</button>`).join('')}</div>
       ${P.conf?`<div class="conf"><div class="k">มั่นใจแค่ไหนว่าข้อนี้ถูก?</div><div class="opts">${['แน่ใจมาก','ค่อนข้างแน่ใจ','เดา'].map((t,ci)=>`<button class="o" data-c="${pi}-${qi}" data-v="${ci}">${t}</button>`).join('')}</div></div>`:''}</div>`).join('')}</div>`});
@@ -481,6 +500,7 @@ function stepDone(k){ const s=STEPS[k], P=PARTS[s.pi], pi=s.pi;
   if (s.kind==='belief') return P.beliefs.every((b,si)=>ST.belief[pi+'-'+si]!=null);
   if (s.kind==='lesson') return true;
   if (s.kind==='pref') return ST.pref!=null;
+  if (s.kind==='prA') return P.prA.every((q,i)=>ST.pa[pi+'-'+i]!=null);
   if (s.kind==='guess') return P.guess.every((q,gi)=>ST.guess[pi+'-'+gi]!=null);
   return (!P.pred || ST.pred[pi]!=null) && P.qs.every((q,qi)=>ST.ans[pi+'-'+qi]!=null && (!P.conf || ST.conf[pi+'-'+qi]!=null)); }
 function refresh(){ if(cur<0) return; const ok=stepDone(cur); document.querySelector(`[data-next="${cur}"]`).disabled=!ok; document.getElementById('h'+cur).textContent= ok?'':'ตอบให้ครบทุกข้อก่อน'; }
@@ -513,6 +533,15 @@ document.addEventListener('click', e=>{
   else if (d.q){ const first=ST.ans[d.q]==null; pick('q'); ST.ans[d.q]=+d.v;
     if (first){ const pi=d.q.split('-')[0]; ST.t[d.q]=(performance.now()-ST.t[pi])/1000; ST.t[pi]=performance.now(); } refresh(); if(!PARTS[+d.q.split('-')[0]].conf) glide(b); }
   else if (d.c){ pick('c'); ST.conf[d.c]=+d.v; refresh(); glide(b); }
+  else if (d.pa){ pick('pa'); ST.pa[d.pa]=+d.v; refresh(); glide(b); }
+  else if (d.p2){ pick('p2'); ST.p2[d.p2]=+d.v; const pi=+d.p2.split('-')[0];
+    if (ST.p2[pi+'-R']!=null && ST.p2[pi+'-L']!=null){ ST.pred[pi]=ST.p2[pi+'-R']+ST.p2[pi+'-L']; document.getElementById('qw'+pi).classList.add('on'); ST.t[pi]=performance.now(); }
+    refresh(); glide(b); }
+  else if (d.g && PARTS[+d.g.split('-')[0]].carry){ if (ST.guess[d.g]!=null) return; pick('g'); ST.guess[d.g]=+d.v;
+    const [pi,gi]=d.g.split('-').map(Number), P=PARTS[pi], q=P.guess[gi], r=q.h.match(/(\d+)%/)[1], hit=+d.v===q.a;
+    b.closest('.opts').querySelectorAll('button').forEach(x=>x.disabled=true);
+    document.getElementById('gf'+d.g).innerHTML = ai(`${hit?'✓ ถูก':'✗ ยังไม่ถูก'} · ข้อนี้คิดแบบนี้: ${P.guK} ÷ ${r} ≈ ${q.o[q.a].replace(' ปี','')} → ราว <b>${q.o[q.a]}</b>`);
+    refresh(); glide(b); }
   else if (d.g){ pick('g'); ST.guess[d.g]=+d.v; refresh(); glide(b); }
   else if (d.pref){ document.querySelectorAll('[data-pref]').forEach(x=>x.classList.remove('sel')); b.classList.add('sel'); ST.pref=d.pref; refresh(); glide(b); }
   else if (d.next!=null){ const k=+d.next, s=STEPS[k];
@@ -557,7 +586,7 @@ function finish(){
   sprite(code);   /* ตัวละครพิกเซลสร้างจากคะแนน ไม่มีชื่อหรือคำอธิบาย */
   const isMatch=o=> o.P.pref ? o.prefCheck==='match' : (o.P.id!=='CO' && o.d===0) ? false : (o.belL!==50 && (o.belL>50?'L':'R')===o.side);
   const match=OUT.filter(isMatch).length;
-  R={v:6, page:'main', nick:(()=>{ let x=0,y=0; PARTS.forEach((P,pi)=>{ if(P.pred){ x+=ST.pred[pi]||0; y+=P.qs.reduce((a,q,qi)=>a+(ST.ans[pi+'-'+qi]===q.a?1:0),0);} }); return nickOf(x,y); })(), arm:ARM, explainedRule:EXR.k, test:TEST||undefined, mode:MODE, code, total:correctAll+'/'+NQ,
+  R={v:7, page:'beta', predSides:PARTS[0].carry?{AIshow:ST.p2['0-R'], tryFirst:ST.p2['0-L']}:undefined, nick:(()=>{ const P0=PARTS[0]; if (P0.carry) return nickOf(ST.p2['0-R']??0, P0.qs.reduce((a,q,qi)=>a+(q.s==='R'&&ST.ans['0-'+qi]===q.a?1:0),0)); let x=0,y=0; PARTS.forEach((P,pi)=>{ if(P.pred){ x+=ST.pred[pi]||0; y+=P.qs.reduce((a,q,qi)=>a+(ST.ans[pi+'-'+qi]===q.a?1:0),0);} }); return nickOf(x,y); })(), arm:ARM, explainedRule:EXR.k, test:TEST||undefined, mode:MODE, code, total:correctAll+'/'+NQ,
      preference: ST.pref==='R'?'read_first':ST.pref==='L'?'try_first':undefined,
      parts:OUT.map(o=>({axis:o.P.id, real:o.P[o.side][0], tie:o.tie||undefined,
        realPct:o.P.lean?null:(o.tie?50:o.side==='L'?o.pctL:100-o.pctL),
@@ -620,24 +649,31 @@ function share(){
 }
 /* ฉายาของผลวันนี้ (ทายไว้ เทียบ ทำได้จริง) เป็นของวันนี้ เรื่องนี้ ไม่ใช่ประเภทของคน */
 const nickOf=(x,y)=> x>y?'over':x===y?'exact':'under';
-function nickBox(x,y){ const k=nickOf(x,y);
+function nickBox(x,y,lab){ const k=nickOf(x,y);
   const T={over:['ซ้อนท้าย 🛵',`ทายไว้ ${x} ทำได้ ${y} · วันนี้ AI ขี่ให้อยู่`,'#c2410c','ไม่ใช่ความผิดคุณ คำอธิบายของ AI ลื่นจนรู้สึกว่าเข้าใจ เพื่อน 6 ใน 10 คนที่ผมลองก็ทายเกิน'],
            exact:['คนขับ 🏍️',`ทายไว้ ${x} ทำได้ ${y} · รู้ตัวแม่นว่าทำเองได้แค่ไหน`,'#0f8a68',''],
            under:['คนขับถ่อมตัว 🚀',`ทายไว้ ${x} ทำได้ ${y} · ทำได้มากกว่าที่คิด`,'#2f7fd6','']}[k];
-  return `<div class="nick" style="--nc:${T[2]}"><span>ฉายาวันนี้ · เรื่องดอกเบี้ยทบต้น</span><b>${T[0]}</b><small>${T[1]}</small>${T[3]?`<small style="font-size:14px;color:var(--soft);margin-top:4px">${T[3]}</small>`:''}
+  return `<div class="nick" style="--nc:${T[2]}"><span>ฉายาวันนี้ · ${lab||'เรื่องดอกเบี้ยทบต้น'}</span><b>${T[0]}</b><small>${T[1]}</small>${T[3]?`<small style="font-size:14px;color:var(--soft);margin-top:4px">${T[3]}</small>`:''}
     <em>ลองใหม่อาจได้อีกฉายา · ในแอปจริงจะสอบซ้ำพรุ่งนี้และวันที่ 7</em></div>`; }
 function sendCard(){ return FORM.action&&FORM.entry?`<div class="card" style="text-align:center;margin:-8px 6px 26px;padding:14px"><p class="muted" style="margin:0 0 8px">ส่งผลแบบไม่ระบุชื่อ ให้ผมนับว่าคนที่บูธทายเกินกี่คน</p><button class="btn" id="sendBtn" style="--c:var(--p2)">ส่งผลของฉัน</button><p class="muted" id="sendMsg" style="margin:6px 0 0"></p></div>`:''; }
 function predBox(){
   const ok=(pi,qi)=> ST.ans[pi+'-'+qi]===PARTS[pi].qs[qi].a ? 1 : 0;
   let tp=0, tc=0, tn=0;
   const rows=PARTS.map((P,pi)=>{ if(!P.pred) return '';
+    if (P.carry){ const o=OUT&&OUT[pi], cmp=P.pref&&o?cmpTxt(o):'';
+      const sideRow=(sd,lb)=>{ const x=ST.p2[pi+'-'+sd]??0, y=P.qs.reduce((a,q,qi)=>a+(q.s===sd?ok(pi,qi):0),0), n=P.qs.filter(q=>q.s===sd).length; tp+=x; tc+=y; tn+=n;
+        const tg = x>y?'<span class="pt over">ทายเกิน</span>':x===y?'<span class="pt ok">ทายตรง</span>':'<span class="pt under">ทำได้มากกว่าที่ทาย</span>';
+        return `<div class="pr" style="--c:${P.c}"><span class="pn">${lb}</span><span class="pv">คุณทาย <b>${x}</b> ทำได้ <b>${y}</b> <span class="hint">จาก ${n}</span></span>${tg}</div>`; };
+      return sideRow('R',`เรื่องที่ AI ทำให้ดูก่อน · กฎ ${P.exK}`)+sideRow('L',`เรื่องที่ลองเองก่อน · กฎ ${P.guK}`)+(cmp?`<div class="pr" style="--c:${P.c}"><div class="cmp ${o.prefCheck}">${cmp}</div></div>`:''); }
     const x=ST.pred[pi]||0, y=P.qs.reduce((a,q,qi)=>a+ok(pi,qi),0); tp+=x; tc+=y; tn+=P.qs.length;
     const tag = x>y?'<span class="pt over">ทายเกิน</span>':x===y?'<span class="pt ok">ทายตรง</span>':'<span class="pt under">ทำได้มากกว่าที่ทาย</span>';
     const o=OUT&&OUT[pi], cmp=P.pref&&o?cmpTxt(o):'';
     return `<div class="pr" style="--c:${P.c}"><span class="pn">พาร์ท ${pi+1} · ${P.title}</span><span class="pv">คุณทาย <b>${x}</b> ข้อ ทำได้ <b>${y}</b> ข้อ</span>${tag}${cmp?`<div class="cmp ${o.prefCheck}">${cmp}</div>`:''}</div>`; }).join('');
   const tag = tp>tc?'<span class="pt over">ทายเกิน</span>':tp===tc?'<span class="pt ok">ทายตรง</span>':'<span class="pt under">ทำได้มากกว่าที่ทาย</span>';
   const one = PARTS.filter(P=>P.pred).length<2;
-  return `<div class="predbox predhero pxbox">${nickBox(tp,tc)}<h2>ทายไว้ vs ทำได้จริง</h2>${rows}
+  const P0=PARTS[0]; let nx=tp, ny=tc, lab;
+  if (P0.carry){ nx=ST.p2['0-R']??0; ny=P0.qs.reduce((a,q,qi)=>a+(q.s==='R'?ok(0,qi):0),0); lab='ตอนที่ AI ทำให้ดู (กฎ '+P0.exK+')'; }
+  return `<div class="predbox predhero pxbox">${nickBox(nx,ny,lab)}<h2>ทายไว้ vs ทำได้จริง</h2>${rows}
     <div class="pr total"${one?' style="display:none"':''}><span class="pn">รวม</span><span class="pv">คุณทาย <b>${tp}</b> ข้อ ทำได้ <b>${tc}</b> ข้อ <span class="hint">(จาก ${tn} ข้อ)</span></span>${tag}</div></div>`;
 }
 function reveal(code, res){
@@ -684,7 +720,7 @@ function panel(k){
   const el=document.getElementById('panel'); el.style.setProperty('--c',P.c);
   if (P.pref){ el.innerHTML = `<div class="ax">${P.title}</div><div class="big">${rowLab(o)}</div>
        <p>${cmpTxt(o)}</p>
-       <p class="other">เรื่องที่ 1 (กฎ ${P.exK}): AI อธิบายก่อน แล้วค่อยทำโจทย์ · เรื่องที่ 2 (กฎ ${P.guK}): ให้ลองเองก่อน แล้ว AI ค่อยอธิบายพร้อมเฉลย · ระบบสุ่มว่าเรื่องไหนได้วิธีไหน</p>
+       <p class="other">ทั้งสองเรื่องอ่านสรุปเดียวกัน · เรื่องที่ 1 (กฎ ${P.exK}): AI ทำโจทย์ฝึกให้ดูก่อน · เรื่องที่ 2 (กฎ ${P.guK}): คุณลองทำโจทย์ฝึกเองก่อน แล้ว AI ค่อยเฉลย · ระบบสุ่มว่าเรื่องไหนได้วิธีไหน</p>
        <p class="muted">เรื่องละ ${o.nL} ข้อ ผลนี้เป็นการลองชิม ไม่ใช่คำตัดสิน บอกแค่ว่าวันนี้ สองเรื่องนี้ แบบไหนได้คะแนนมากกว่า</p>`; return; }
   if (P.id==='CO'){ const c=coStats(o); el.innerHTML = `<div class="ax">${P.title}</div><div class="big">${rowLab(o)}</div>
        <p>${c.n?`ข้อที่คุณตอบว่าแน่ใจ ทำถูก <b>${c.k}/${c.n}</b>`:'คุณไม่ได้ตอบว่าแน่ใจในข้อไหนเลย'} · ทั้งพาร์ททำถูก <b>${o.score}/${P.qs.length}</b> ดูจำนวนข้อที่ทายไว้ได้ในกล่องบนสุด</p>
