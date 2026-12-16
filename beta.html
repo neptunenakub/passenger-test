@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Passenger Test · AI สอนแบบไหน ได้ผลกับคุณจริงๆ?</title>
+<title>The Passenger Test · เรียนกับ AI แล้วเข้าใจจริง หรือแค่นั่งซ้อนท้าย?</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Sarabun:wght@400;600&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -195,6 +195,11 @@
   .predbox .total { --c:#262b3a; background:var(--bg); border-top:2px solid var(--ink); margin-top:4px; }
   .predbox .pt { font-family:"Kanit",sans-serif; font-size:13px; padding:2px 10px; border-radius:99px; }
   .predbox.predhero { margin:0 6px 30px; padding:22px 22px 18px; border-color:var(--ink); }
+  .nick { text-align:center; padding:2px 0 14px; margin:0 0 12px; border-bottom:2px dashed var(--line); }
+  .nick span { display:block; font-family:"Kanit",sans-serif; font-size:14px; color:var(--soft); }
+  .nick b { display:block; font-family:"Kanit",sans-serif; font-size:42px; line-height:1.25; color:var(--nc); }
+  .nick small { display:block; font-family:"Kanit",sans-serif; font-size:17px; }
+  .nick em { display:block; font-style:normal; font-size:12.5px; color:var(--soft); margin-top:6px; }
   .predbox.predhero h2 { font-size:28px; margin-bottom:12px; text-align:center; }
   .predbox.predhero .pr { text-align:left; } .predbox.predhero .pn { text-align:left; }
   .predbox.predhero .total .pv .hint { display:block; }
@@ -239,8 +244,8 @@
   <div id="landing">
     <section class="hero">
       <div class="mark">🧠🏍️</div>
-      <h1>AI สอนแบบไหน<br>ได้ผลกับคุณจริงๆ?</h1>
-      <p>ไม่ใช่แบบที่คุณคิดว่าชอบ แต่แบบที่คุณทำโจทย์ได้จริง</p>
+      <h1>เรียนกับ AI แล้วเข้าใจจริง<br>หรือแค่นั่งซ้อนท้าย? 🛵</h1>
+      <p>AI ติวเตอร์สอนสองแบบ แล้วดูว่าคุณทำเองได้แค่ไหน</p>
     </section>
     <div style="text-align:center;padding:4px 18px 0">
       <p style="font-family:Kanit,sans-serif;font-size:19px;margin:0 0 16px">ทายก่อนว่าจะทำถูกกี่ข้อ แล้วดูว่าทำได้จริงแค่ไหน</p>
@@ -255,13 +260,14 @@
 <!-- ================= AXES VIEW (แต่ละแกนวัดอะไร) ================= -->
 <div class="view" id="vAxes"></div>
 
-<footer>The Passenger Test · ทีม JubJai · Visionaries Pitching @ Bangkok 2026<br>ไม่เก็บชื่อหรือข้อมูลที่ระบุตัวคุณ</footer>
+<footer>The Passenger Test · JubJai โดย Top · Visionaries Pitching @ Bangkok 2026<br>ไม่เก็บชื่อหรือข้อมูลที่ระบุตัวคุณ</footer>
 
+<script src="config.js"></script>
 <script>
 /* ---------- ตั้งค่าก่อนใช้งานจริง ---------- */
-const BOOTH = "";                        // เช่น "บูธ 12"
-const VOTE_HOW = "";                     // วิธีโหวตตามที่ผู้จัดแจ้ง เช่น "สแกน QR โหวตที่ป้ายหน้าบูธ"
-const VOTE_URL = "";                     // ลิงก์หน้าโหวต ถ้าผู้จัดมีให้ (ว่างไว้ได้)
+const BOOTH = (window.CFG&&CFG.BOOTH)||"";                        // เช่น "บูธ 12"
+const VOTE_HOW = (window.CFG&&CFG.VOTE_HOW)||"";                     // วิธีโหวตตามที่ผู้จัดแจ้ง เช่น "สแกน QR โหวตที่ป้ายหน้าบูธ"
+const VOTE_URL = (window.CFG&&CFG.VOTE_URL)||"";                     // ลิงก์หน้าโหวต ถ้าผู้จัดมีให้ (ว่างไว้ได้)
 const FORM = { action: "https://docs.google.com/forms/d/e/1FAIpQLSdHlfKIfkoM7liK8RnS16tdQ65Lf5dk_-JjTjVCPSdvRwE0fA/formResponse", entry: "entry.645722559" };  // Google Form: .../formResponse และ entry.123456
 /* ------------------------------------------ */
 
@@ -275,7 +281,7 @@ const RULES = {
           {h:'ดอกเบี้ยทบต้น 9% ต่อปี ราวกี่ปีเงินจะเป็น <b>2 เท่า</b>?', o:['4 ปี','12 ปี','8 ปี','16 ปี'], a:2},
           {h:'ดอกเบี้ยทบต้น 3% ต่อปี ราวกี่ปีเงินจะเป็น <b>2 เท่า</b>?', o:['12 ปี','24 ปี','36 ปี','72 ปี'], a:1}],
    qs:[{h:'ฝากเงินได้ดอกเบี้ยทบต้น 8% ต่อปี ราวกี่ปีเงินจะเป็น 2 เท่า?', o:['9 ปี','8 ปี','12 ปี','16 ปี'], a:0},
-       {h:'ได้ดอกเบี้ยทบต้น 12% ต่อปี เงินจะเป็น 2 เท่าในราวกี่ปี?', o:['4 ปี','9 ปี','6 ปี','12 ปี'], a:2},
+       {h:'ถ้าราคาของขึ้นปีละ 2% (ทบต้นทุกปี) ราวกี่ปีราคาจะเป็น 2 เท่า?', o:['18 ปี','24 ปี','36 ปี','57 ปี'], a:2},
        {h:'ดอกเบี้ยทบต้น 4% ต่อปี ราวกี่ปีเงินจะเป็น 2 เท่า?', o:['12 ปี','24 ปี','36 ปี','18 ปี'], a:3}] },
  114: { k:114, times:'3 เท่า', title:'กฎ 114: เงินจะโตเป็น 3 เท่าเมื่อไร?',
    rule:'<b>กฎ 114</b>: อยากรู้ว่าเงินจะเป็น <b>3 เท่า</b> เมื่อไร เอา <b>114 ÷ ดอกเบี้ยต่อปี</b> ใช้เลข % ได้เลย ผลที่ได้คือ <b>จำนวนปีโดยประมาณ</b> ที่เงินจะกลายเป็น 3 เท่า',
@@ -284,7 +290,7 @@ const RULES = {
           {h:'ดอกเบี้ยทบต้น 12% ต่อปี ราวกี่ปีเงินจะเป็น <b>3 เท่า</b>?', o:['6 ปี','12 ปี','9.5 ปี','18 ปี'], a:2},
           {h:'ดอกเบี้ยทบต้น 24% ต่อปี ราวกี่ปีเงินจะเป็น <b>3 เท่า</b>?', o:['3 ปี','5 ปี','8 ปี','12 ปี'], a:1}],
    qs:[{h:'ฝากเงินได้ดอกเบี้ยทบต้น 3% ต่อปี ราวกี่ปีเงินจะเป็น 3 เท่า?', o:['24 ปี','57 ปี','72 ปี','38 ปี'], a:3},
-       {h:'ได้ดอกเบี้ยทบต้น 19% ต่อปี เงินจะเป็น 3 เท่าในราวกี่ปี?', o:['6 ปี','4 ปี','9 ปี','19 ปี'], a:0},
+       {h:'ถ้าราคาของขึ้นปีละ 4% (ทบต้นทุกปี) ราวกี่ปีราคาจะเป็น 3 เท่า?', o:['18 ปี','28.5 ปี','38 ปี','57 ปี'], a:1},
        {h:'ดอกเบี้ยทบต้น 2% ต่อปี ราวกี่ปีเงินจะเป็น 3 เท่า?', o:['36 ปี','57 ปี','72 ปี','114 ปี'], a:1}] }
 };
 const ARM_Q = (new URLSearchParams(location.search).get('arm')||'').toUpperCase();
@@ -550,7 +556,7 @@ function finish(){
   sprite(code);   /* ตัวละครพิกเซลสร้างจากคะแนน ไม่มีชื่อหรือคำอธิบาย */
   const isMatch=o=> o.P.pref ? o.prefCheck==='match' : (o.P.id!=='CO' && o.d===0) ? false : (o.belL!==50 && (o.belL>50?'L':'R')===o.side);
   const match=OUT.filter(isMatch).length;
-  R={v:5, page:'main', arm:ARM, explainedRule:EXR.k, test:TEST||undefined, mode:MODE, code, total:correctAll+'/'+NQ,
+  R={v:6, page:'main', nick:(()=>{ let x=0,y=0; PARTS.forEach((P,pi)=>{ if(P.pred){ x+=ST.pred[pi]||0; y+=P.qs.reduce((a,q,qi)=>a+(ST.ans[pi+'-'+qi]===q.a?1:0),0);} }); return nickOf(x,y); })(), arm:ARM, explainedRule:EXR.k, test:TEST||undefined, mode:MODE, code, total:correctAll+'/'+NQ,
      preference: ST.pref==='R'?'read_first':ST.pref==='L'?'try_first':undefined,
      parts:OUT.map(o=>({axis:o.P.id, real:o.P[o.side][0], tie:o.tie||undefined,
        realPct:o.P.lean?null:(o.tie?50:o.side==='L'?o.pctL:100-o.pctL),
@@ -565,6 +571,7 @@ function finish(){
   res.innerHTML = `
     ${predBox()}
     ${voteBox()}
+    ${sendCard()}
     <div class="rhero2 pxbox" style="--gc:${G.gc};--gb:${G.gb}">
       <div class="unlock px rv">NEW CHARACTER UNLOCKED!</div>
       <div class="rgrid">
@@ -590,7 +597,6 @@ function finish(){
     ${OUT.length>1?`<div class="sumgrid"><div><b>${correctAll}/${NQ}</b>ข้อที่ทำถูก</div><div><b>${match}/${OUT.length}</b>แกนที่ตรงกับที่คุณคิด</div></div>`:''}
     <div class="card"><h3 style="margin:0 0 6px">ทำไมต้องวัด?</h3><p style="margin:0 0 8px">คนเราต่างกันจริง แต่งานวิจัยพบว่าแบบที่เราคิดว่าเหมาะกับตัวเอง มักไม่ได้บอกว่าวิธีไหนทำให้เราเรียนได้จริง ยิ่งเรียนกับ AI ทุกอย่างยิ่งรู้สึกเข้าใจง่าย <b>The Passenger Test</b> เลยไม่แปะป้ายให้ใคร แต่วัดจากโจทย์ที่คุณทำเอง</p>
       <p class="muted" style="margin:0">ผลนี้เป็นของวันนี้ เรื่องนี้ จากโจทย์ ${NQ} ข้อ ไม่ใช่ตัวตนถาวร ลองเรื่องอื่นอาจได้ผลอื่น</p></div>
-    ${FORM.action&&FORM.entry?`<div class="card" style="text-align:center"><h3 style="margin:0">ช่วยงานวิจัยของเรา</h3><p class="muted">ส่งผลแบบไม่ระบุชื่อ</p><button class="btn" id="sendBtn" style="--c:var(--p2)">ส่งผลของฉัน</button><p class="muted" id="sendMsg"></p></div>`:''}
     <div class="btnrow"><button class="btn" style="--c:${G.gc}" onclick="location.hash='axes'">แต่ละแกนวัดอะไร</button>${ALL?'':`<button class="btn" style="--c:var(--p2)" onclick="location.href=ALL_URL">ลองครบ 4 พาร์ท (ราว 5 นาที)</button>`}<button class="btn ghost" onclick="location.href=location.pathname+location.search">ทำอีกครั้ง</button></div>
     <p class="aifoot">AI ส่วนใหญ่อธิบายให้ก่อน เราเช็กว่าแบบนั้นได้ผลกับคุณจริงไหม</p></div>`;
   res.querySelectorAll('[data-row]').forEach(r=>r.addEventListener('click',()=>{ res.querySelectorAll('.row').forEach(x=>x.classList.remove('on')); r.classList.add('on'); panel(+r.dataset.row); }));
@@ -611,6 +617,15 @@ function share(){
   if (navigator.share) navigator.share({title:'The Passenger Test', text, url}).catch(()=>{});
   else { navigator.clipboard?.writeText(url); const b=document.getElementById('shareBtn'); if(b) b.textContent='คัดลอกลิงก์แล้ว'; }
 }
+/* ฉายาของผลวันนี้ (ทายไว้ เทียบ ทำได้จริง) เป็นของวันนี้ เรื่องนี้ ไม่ใช่ประเภทของคน */
+const nickOf=(x,y)=> x>y?'over':x===y?'exact':'under';
+function nickBox(x,y){ const k=nickOf(x,y);
+  const T={over:['ซ้อนท้าย 🛵',`ทายไว้ ${x} ทำได้ ${y} · วันนี้ AI ยังแบกอยู่บางส่วน`,'#c2410c'],
+           exact:['คนขับ 🏍️',`ทายไว้ ${x} ทำได้ ${y} · ทายตรงเป๊ะ รู้ตัวว่าทำเองได้แค่ไหน`,'#0f8a68'],
+           under:['คนขับถ่อมตัว 🚀',`ทายไว้ ${x} ทำได้ ${y} · ทำได้มากกว่าที่คิด`,'#2f7fd6']}[k];
+  return `<div class="nick" style="--nc:${T[2]}"><span>ฉายาวันนี้ · เรื่องดอกเบี้ยทบต้น</span><b>${T[0]}</b><small>${T[1]}</small>
+    <em>ลองใหม่อาจได้อีกฉายา · ในแอปจริงจะสอบซ้ำพรุ่งนี้และวันที่ 7</em></div>`; }
+function sendCard(){ return FORM.action&&FORM.entry?`<div class="card" style="text-align:center;margin:-8px 6px 26px;padding:14px"><p class="muted" style="margin:0 0 8px">ส่งผลแบบไม่ระบุชื่อ ให้ผมนับว่าคนที่บูธทายเกินกี่คน</p><button class="btn" id="sendBtn" style="--c:var(--p2)">ส่งผลของฉัน</button><p class="muted" id="sendMsg" style="margin:6px 0 0"></p></div>`:''; }
 function predBox(){
   const ok=(pi,qi)=> ST.ans[pi+'-'+qi]===PARTS[pi].qs[qi].a ? 1 : 0;
   let tp=0, tc=0, tn=0;
@@ -621,7 +636,7 @@ function predBox(){
     return `<div class="pr" style="--c:${P.c}"><span class="pn">พาร์ท ${pi+1} · ${P.title}</span><span class="pv">คุณทาย <b>${x}</b> ข้อ ทำได้ <b>${y}</b> ข้อ</span>${tag}${cmp?`<div class="cmp ${o.prefCheck}">${cmp}</div>`:''}</div>`; }).join('');
   const tag = tp>tc?'<span class="pt over">ทายเกิน</span>':tp===tc?'<span class="pt ok">ทายตรง</span>':'<span class="pt under">ทำได้มากกว่าที่ทาย</span>';
   const one = PARTS.filter(P=>P.pred).length<2;
-  return `<div class="predbox predhero pxbox"><h2>ทายไว้ vs ทำได้จริง</h2>${rows}
+  return `<div class="predbox predhero pxbox">${nickBox(tp,tc)}<h2>ทายไว้ vs ทำได้จริง</h2>${rows}
     <div class="pr total"${one?' style="display:none"':''}><span class="pn">รวม</span><span class="pv">คุณทาย <b>${tp}</b> ข้อ ทำได้ <b>${tc}</b> ข้อ <span class="hint">(จาก ${tn} ข้อ)</span></span>${tag}</div></div>`;
 }
 function reveal(code, res){
@@ -643,9 +658,10 @@ function cmpTxt(o){   /* ST.pref: 'R' = ให้ AI อธิบายก่อ
   const like = ST.pref==='R' ? 'ให้ AI อธิบายก่อน' : 'ลองเองก่อน';
   const g=`แบบลองเองก่อนได้ ${o.cL}/${o.nL}`, r=`แบบ AI อธิบายก่อนได้ ${o.cR}/${o.nR}`;
   const [a,b] = o.prefCheck==='equal' ? (ST.pref==='R'?[r,g]:[g,r]) : (o.side==='L'?[g,r]:[r,g]);
-  if (o.prefCheck==='match') return `<b>แบบที่คุณชอบให้ AI สอน ได้ผลตรงกับที่คุณคิด:</b> คุณชอบ${like} และ${a} ${b}`;
-  if (o.prefCheck==='mismatch') return `<b>แบบที่คุณชอบให้ AI สอน ได้ผลไม่ตรงกับที่คุณคิด:</b> คุณชอบ${like} แต่${a} ${b}`;
-  return `<b>สองแบบได้เท่ากัน:</b> คุณชอบ${like} ${a} ${b}`;
+  const n=` <span class="hint">(เรื่องละ ${o.nL} ข้อ · ลองชิม)</span>`;
+  if (o.prefCheck==='match') return `<b>แบบที่คุณชอบให้ AI สอน ได้ผลตรงกับที่คุณคิด:</b> คุณชอบ${like} และ${a} ${b}${n}`;
+  if (o.prefCheck==='mismatch') return `<b>แบบที่คุณชอบให้ AI สอน ได้ผลไม่ตรงกับที่คุณคิด:</b> คุณชอบ${like} แต่${a} ${b}${n}`;
+  return `<b>สองแบบได้เท่ากัน:</b> คุณชอบ${like} ${a} ${b}${n}`;
 }
 function coStats(o){ const pi=o.pi, P=o.P; let n=0,k=0;
   P.qs.forEach((q,qi)=>{ if(ST.conf[pi+'-'+qi]<=1){ n++; if(ST.ans[pi+'-'+qi]===q.a) k++; } }); return {n,k}; }
